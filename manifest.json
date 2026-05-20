@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube 最新视频导出",
+  "version": "0.1.0",
+  "description": "在 YouTube 频道 /videos 页面抓取当前已加载的视频标题和链接，并导出 CSV。",
+  "permissions": [
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://youtube.com/*"
+  ],
+  "action": {
+    "default_title": "YouTube 最新视频导出",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*"
+      ],
+      "js": [
+        "lib/extractor.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

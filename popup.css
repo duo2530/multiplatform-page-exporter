@@ -1,0 +1,141 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  --border-color: #d5d9e3;
+  --surface: #ffffff;
+  --surface-alt: #f6f8fb;
+  --text-main: #132238;
+  --text-muted: #5f6f84;
+  --accent: #0b57d0;
+  --accent-soft: #e7f0ff;
+  --danger-soft: #fff1f1;
+  --danger-text: #a43838;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, #eef5ff 0, transparent 36%),
+    linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+  color: var(--text-main);
+}
+
+.app {
+  width: 760px;
+  height: 600px;
+  padding: 16px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.status-block {
+  min-width: 0;
+}
+
+.status-text {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.count-text {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.export-button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.export-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.hint-text {
+  min-height: 20px;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.hint-text.error {
+  color: var(--danger-text);
+}
+
+.table-shell {
+  height: 520px;
+  overflow: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(25, 45, 72, 0.08);
+}
+
+.video-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.video-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-alt);
+  text-align: left;
+  font-size: 13px;
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.video-table tbody td {
+  vertical-align: top;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf1f6;
+  word-break: break-word;
+}
+
+.video-table tbody tr:nth-child(even) {
+  background: #fbfcfe;
+}
+
+.video-table th:first-child,
+.video-table td:first-child {
+  width: 46%;
+}
+
+.video-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.video-link:hover {
+  text-decoration: underline;
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 28px 12px;
+}
