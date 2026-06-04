@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>模板设置</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="template-list-panel">
+        <div class="panel-header">
+          <h1>模板</h1>
+          <button id="createTemplateButton" class="primary-button">新建模板</button>
+        </div>
+        <div id="templateList" class="template-list"></div>
+      </aside>
+
+      <main class="editor-panel">
+        <div class="panel-header">
+          <h2>模板编辑</h2>
+          <button id="saveTemplateButton" class="primary-button">保存模板</button>
+        </div>
+
+        <div id="feedbackText" class="feedback-text"></div>
+
+        <label class="field-block">
+          <span>模板名称</span>
+          <input id="templateNameInput" type="text" />
+        </label>
+
+        <section class="field-block">
+          <div class="section-head">
+            <span>URL 规则</span>
+            <button id="addPatternButton" class="secondary-button" type="button">新增规则</button>
+          </div>
+          <div id="patternList" class="pattern-list"></div>
+        </section>
+
+        <section class="field-block">
+          <div class="section-head">
+            <span>列顺序与启用状态</span>
+          </div>
+          <div id="columnList" class="column-list"></div>
+        </section>
+
+        <section class="field-block">
+          <div class="section-head">
+            <span>当前列预览</span>
+          </div>
+          <div id="columnPreview" class="column-preview"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="core/columns.js"></script>
+    <script src="core/templates.js"></script>
+    <script src="core/settings-state.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>

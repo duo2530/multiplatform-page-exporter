@@ -38,6 +38,12 @@ body {
   margin-bottom: 12px;
 }
 
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .status-block {
   min-width: 0;
 }
@@ -54,18 +60,28 @@ body {
   color: var(--text-muted);
 }
 
-.export-button {
+.export-button,
+.secondary-button {
   border: 0;
   border-radius: 10px;
   padding: 10px 14px;
-  background: var(--accent);
-  color: #fff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.export-button:disabled {
+.export-button {
+  background: var(--accent);
+  color: #fff;
+}
+
+.secondary-button {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.export-button:disabled,
+.secondary-button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
@@ -118,11 +134,6 @@ body {
 
 .video-table tbody tr:nth-child(even) {
   background: #fbfcfe;
-}
-
-.video-table th:first-child,
-.video-table td:first-child {
-  width: 46%;
 }
 
 .video-link {

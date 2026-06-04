@@ -2,9 +2,10 @@
   "manifest_version": 3,
   "name": "多平台当前页导出",
   "version": "0.1.0",
-  "description": "在 YouTube 或 B 站的受支持页面抓取当前已加载内容，并导出 CSV。",
+  "description": "在 YouTube 或 B 站的受支持页面抓取当前已加载内容，并按模板导出。",
   "permissions": [
-    "tabs"
+    "tabs",
+    "storage"
   ],
   "host_permissions": [
     "https://www.youtube.com/*",
@@ -15,6 +16,7 @@
     "default_title": "多平台当前页导出",
     "default_popup": "popup.html"
   },
+  "options_page": "settings.html",
   "content_scripts": [
     {
       "matches": [

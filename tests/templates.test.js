@@ -1,0 +1,71 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const {
+  DEFAULT_TEMPLATES,
+  createUrlMatcher,
+  loadTemplates,
+  matchTemplateByUrl,
+  saveTemplates,
+} = require("../core/templates.js");
+
+test("templates exposes defaults for youtube and bilibili", () => {
+  assert.equal(DEFAULT_TEMPLATES.length, 3);
+  assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
+  assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
+});
+
+test("createUrlMatcher supports wildcard matching", () => {
+  const matcher = createUrlMatcher("*://www.youtube.com/results*");
+  assert.equal(matcher("https://www.youtube.com/results?search_query=test"), true);
+  assert.equal(matcher("https://www.youtube.com/@abc/videos"), false);
+});
+
+test("matchTemplateByUrl returns first matched template by list order", () => {
+  const templates = [
+    { id: "first", urlPatterns: ["*://www.youtube.com/*"] },
+    { id: "second", urlPatterns: ["*://www.youtube.com/results*"] },
+  ];
+
+  const matched = matchTemplateByUrl(
+    templates,
+    "https://www.youtube.com/results?search_query=test",
+  );
+  assert.equal(matched.id, "first");
+});
+
+test("loadTemplates initializes defaults when storage is empty", async () => {
+  const calls = [];
+  const storage = {
+    async get() {
+      return {};
+    },
+    async set(value) {
+      calls.push(value);
+    },
+  };
+
+  const templates = await loadTemplates(storage);
+
+  assert.equal(templates.length, 3);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].templates.length, 3);
+});
+
+test("saveTemplates rejects templates with no enabled columns", async () => {
+  const storage = {
+    async set() {},
+  };
+
+  await assert.rejects(
+    saveTemplates(storage, [
+      {
+        id: "broken",
+        name: "Broken",
+        urlPatterns: ["*://example.com/*"],
+        columns: [{ key: "title", enabled: false }],
+      },
+    ]),
+    /至少启用一列/,
+  );
+});
