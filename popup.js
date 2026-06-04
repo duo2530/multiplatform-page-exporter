@@ -4,6 +4,7 @@
 
   const state = {
     channelName: "",
+    pageType: "",
     records: [],
   };
 
@@ -32,7 +33,7 @@
     elements.tableBody.innerHTML = "";
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 2;
+    cell.colSpan = 4;
     cell.className = "empty-cell";
     cell.textContent = message;
     row.appendChild(cell);
@@ -48,16 +49,34 @@
       const titleCell = document.createElement("td");
       titleCell.textContent = record.title;
 
+      const viewCountCell = document.createElement("td");
+      viewCountCell.textContent = record.viewCount || "";
+
+      const channelUrlCell = document.createElement("td");
+      if (record.channelUrl) {
+        const channelLink = document.createElement("a");
+        channelLink.href = record.channelUrl;
+        channelLink.target = "_blank";
+        channelLink.rel = "noreferrer";
+        channelLink.className = "video-link";
+        channelLink.textContent = record.channelUrl;
+        channelUrlCell.appendChild(channelLink);
+      }
+
       const urlCell = document.createElement("td");
-      const link = document.createElement("a");
-      link.href = record.url;
-      link.target = "_blank";
-      link.rel = "noreferrer";
-      link.className = "video-link";
-      link.textContent = record.url;
-      urlCell.appendChild(link);
+      if (record.url) {
+        const link = document.createElement("a");
+        link.href = record.url;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.className = "video-link";
+        link.textContent = record.url;
+        urlCell.appendChild(link);
+      }
 
       row.appendChild(titleCell);
+      row.appendChild(viewCountCell);
+      row.appendChild(channelUrlCell);
       row.appendChild(urlCell);
       elements.tableBody.appendChild(row);
     }
@@ -87,7 +106,7 @@
   async function loadCurrentPageVideos() {
     elements.exportButton.disabled = true;
     setStatus("正在抓取当前页面...", false);
-    setHint("请先确保你已经切到“最新”，并且手动滚动到页面底部。");
+    setHint("搜索结果页或频道 /videos 页都支持。请先让当前页面的目标卡片加载出来。");
     setCount(0);
     renderEmpty("正在抓取...");
 
@@ -95,6 +114,7 @@
       const result = await requestVideosFromPage();
       if (!result.ok) {
         state.channelName = "";
+        state.pageType = "";
         state.records = [];
         setStatus("抓取失败", true);
         setHint(result.error);
@@ -104,6 +124,7 @@
       }
 
       state.channelName = result.channelName || "";
+      state.pageType = result.pageType || "";
       state.records = Array.isArray(result.records) ? result.records : [];
       elements.exportButton.disabled = state.records.length === 0;
       setStatus(`已抓取 ${result.total} 条`, false);
@@ -112,11 +133,12 @@
       renderTable(state.records);
     } catch (error) {
       state.channelName = "";
+      state.pageType = "";
       state.records = [];
       setStatus("抓取失败", true);
       setHint(error.message || "抓取失败，请刷新当前页面后重试。");
       setCount(0);
-      renderEmpty("抓取失败，请确认当前页面是 YouTube 频道的视频页。");
+      renderEmpty("抓取失败，请确认当前页面是 YouTube 搜索结果页或频道 /videos 页面。");
     }
   }
 

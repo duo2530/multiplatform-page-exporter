@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "YouTube 最新视频导出",
+  "name": "YouTube 当前页导出",
   "version": "0.1.0",
-  "description": "在 YouTube 频道 /videos 页面抓取当前已加载的视频标题和链接，并导出 CSV。",
+  "description": "在 YouTube 搜索结果页或频道 /videos 页面抓取当前已加载内容，并导出 CSV。",
   "permissions": [
     "tabs"
   ],
@@ -11,7 +11,7 @@
     "https://youtube.com/*"
   ],
   "action": {
-    "default_title": "YouTube 最新视频导出",
+    "default_title": "YouTube 当前页导出",
     "default_popup": "popup.html"
   },
   "content_scripts": [
