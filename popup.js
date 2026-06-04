@@ -1,4 +1,5 @@
 (function () {
+  const clipboardUtils = globalThis.ClipboardUtils;
   const csvUtils = globalThis.CsvUtils;
   const exportSchema = globalThis.ExportSchema;
 
@@ -11,6 +12,7 @@
 
   const elements = {
     countText: document.getElementById("countText"),
+    copyButton: document.getElementById("copyButton"),
     exportButton: document.getElementById("exportButton"),
     hintText: document.getElementById("hintText"),
     statusText: document.getElementById("statusText"),
@@ -123,6 +125,7 @@
   }
 
   async function loadCurrentPageVideos() {
+    elements.copyButton.disabled = true;
     elements.exportButton.disabled = true;
     setStatus("正在抓取当前页面...", false);
     setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页，以及 B 站 UP 主页投稿视频页。");
@@ -136,6 +139,7 @@
         state.platform = "";
         state.pageType = "";
         state.records = [];
+        elements.copyButton.disabled = true;
         setStatus("抓取失败", true);
         setHint(result.error);
         setCount(0);
@@ -147,6 +151,7 @@
       state.platform = result.platform || "";
       state.pageType = result.pageType || "";
       state.records = Array.isArray(result.records) ? result.records : [];
+      elements.copyButton.disabled = state.records.length === 0;
       elements.exportButton.disabled = state.records.length === 0;
       setStatus(`已抓取 ${result.total} 条`, false);
       setHint(result.currentUrl || "");
@@ -157,6 +162,7 @@
       state.platform = "";
       state.pageType = "";
       state.records = [];
+      elements.copyButton.disabled = true;
       setStatus("抓取失败", true);
       setHint(error.message || "抓取失败，请刷新当前页面后重试。");
       setCount(0);
@@ -178,6 +184,37 @@
     csvUtils.downloadCsv(filename, content);
   }
 
+  async function copyCurrentRecords() {
+    if (!state.records.length) {
+      return;
+    }
+
+    const tsv = csvUtils.buildTsvContent(state.records);
+    const html = csvUtils.buildHtmlTable(state.records);
+
+    try {
+      if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+        const supportsMimeType = typeof ClipboardItem.supports === "function"
+          ? (type) => ClipboardItem.supports(type)
+          : () => false;
+        await navigator.clipboard.write([
+          new ClipboardItem(clipboardUtils.createClipboardItemData(tsv, html, supportsMimeType)),
+        ]);
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(tsv);
+      } else {
+        throw new Error("当前环境不支持剪贴板写入。");
+      }
+
+      setStatus(`已复制 ${state.records.length} 条`, false);
+      setHint("已复制表格，可直接粘贴到 Excel、飞书表格或 WPS。");
+    } catch (error) {
+      setStatus("复制失败", true);
+      setHint(error.message || "复制失败，请重试。");
+    }
+  }
+
+  elements.copyButton.addEventListener("click", copyCurrentRecords);
   elements.exportButton.addEventListener("click", exportCurrentRecords);
   loadCurrentPageVideos();
 })();

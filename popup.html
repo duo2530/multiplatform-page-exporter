@@ -13,6 +13,7 @@
           <div id="statusText" class="status-text">正在抓取当前页面...</div>
           <div id="countText" class="count-text">0 条</div>
         </div>
+        <button id="copyButton" class="export-button" disabled>复制表格</button>
         <button id="exportButton" class="export-button" disabled>导出 CSV</button>
       </header>
 
@@ -42,6 +43,7 @@
     </div>
 
     <script src="core/schema.js"></script>
+    <script src="lib/clipboard.js"></script>
     <script src="lib/csv.js"></script>
     <script src="popup.js"></script>
   </body>
