@@ -14,24 +14,30 @@ test("buildCsvContent writes fixed headers and rows", () => {
   const csv = buildCsvContent([
     {
       index: 1,
+      platform: "youtube",
+      pageType: "search-results",
       title: 'Alpha "Video"',
-      viewCount: "9.9万次观看",
+      viewCountText: "9.9万次观看",
       viewCountValue: 99000,
-      channelUrl: "https://www.youtube.com/@alpha",
-      url: "https://www.youtube.com/watch?v=aaa111",
+      authorUrl: "https://www.youtube.com/@alpha",
+      durationText: "",
+      contentUrl: "https://www.youtube.com/watch?v=aaa111",
     },
     {
       index: 2,
+      platform: "bilibili",
+      pageType: "space-videos",
       title: "Beta, Video",
-      viewCount: "53万次观看",
+      viewCountText: "53万",
       viewCountValue: 530000,
-      channelUrl: "https://www.youtube.com/@beta",
-      url: "https://www.youtube.com/watch?v=bbb222",
+      authorUrl: "",
+      durationText: "07:36",
+      contentUrl: "https://www.bilibili.com/video/BV1sdVm67ESz",
     },
   ]);
 
   assert.equal(
     csv,
-    '标题,播放量,播放量数值,发布者链接,视频链接\n"Alpha ""Video""",9.9万次观看,99000,https://www.youtube.com/@alpha,https://www.youtube.com/watch?v=aaa111\n"Beta, Video",53万次观看,530000,https://www.youtube.com/@beta,https://www.youtube.com/watch?v=bbb222',
+    '平台,页面类型,标题,播放量,播放量数值,发布者链接,时长,内容链接\nyoutube,search-results,"Alpha ""Video""",9.9万次观看,99000,https://www.youtube.com/@alpha,,https://www.youtube.com/watch?v=aaa111\nbilibili,space-videos,"Beta, Video",53万,530000,,07:36,https://www.bilibili.com/video/BV1sdVm67ESz',
   );
 });

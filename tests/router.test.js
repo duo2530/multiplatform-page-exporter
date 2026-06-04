@@ -1,0 +1,89 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const {
+  detectYouTubePageType,
+} = require("../platforms/youtube/detectors.js");
+const {
+  detectBilibiliPageType,
+} = require("../platforms/bilibili/detectors.js");
+const {
+  createRouter,
+} = require("../core/router.js");
+
+test("youtube detector identifies search results and channel videos pages", () => {
+  assert.equal(
+    detectYouTubePageType("https://www.youtube.com/results?search_query=test"),
+    "search-results",
+  );
+  assert.equal(
+    detectYouTubePageType("https://www.youtube.com/@RenaMalikMD/videos"),
+    "channel-videos",
+  );
+  assert.equal(
+    detectYouTubePageType("https://www.youtube.com/watch?v=abc123"),
+    null,
+  );
+});
+
+test("bilibili detector identifies uploader video page", () => {
+  assert.equal(
+    detectBilibiliPageType("https://space.bilibili.com/3546902345812721/upload/video"),
+    "space-videos",
+  );
+  assert.equal(
+    detectBilibiliPageType("https://www.bilibili.com/video/BV1K9Vm6UEwx"),
+    null,
+  );
+});
+
+test("router selects scraper by platform and page type", () => {
+  const calls = [];
+  const router = createRouter([
+    {
+      platform: "youtube",
+      detectPageType(url) {
+        return /youtube/.test(url) ? "search-results" : null;
+      },
+      scrapers: {
+        "search-results": {
+          scrape(_doc, context) {
+            calls.push(context);
+            return { ok: true, records: [], total: 0 };
+          },
+        },
+      },
+    },
+    {
+      platform: "bilibili",
+      detectPageType(url) {
+        return /bilibili/.test(url) ? "space-videos" : null;
+      },
+      scrapers: {
+        "space-videos": {
+          scrape() {
+            return { ok: true, records: [{ title: "bili" }], total: 1 };
+          },
+        },
+      },
+    },
+  ]);
+
+  const youtubeResult = router.scrapePage({}, "https://www.youtube.com/results?search_query=test");
+  const bilibiliResult = router.scrapePage({}, "https://space.bilibili.com/3546902345812721/upload/video");
+
+  assert.equal(youtubeResult.ok, true);
+  assert.equal(calls[0].platform, "youtube");
+  assert.equal(calls[0].pageType, "search-results");
+  assert.equal(bilibiliResult.records[0].title, "bili");
+});
+
+test("router returns unsupported response when no platform page matches", () => {
+  const router = createRouter([]);
+  const result = router.scrapePage({}, "https://example.com/");
+
+  assert.deepEqual(result, {
+    ok: false,
+    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面，或 B 站 UP 主页投稿视频页后再试。",
+  });
+});

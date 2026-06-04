@@ -1,27 +1,36 @@
 {
   "manifest_version": 3,
-  "name": "YouTube 当前页导出",
+  "name": "多平台当前页导出",
   "version": "0.1.0",
-  "description": "在 YouTube 搜索结果页或频道 /videos 页面抓取当前已加载内容，并导出 CSV。",
+  "description": "在 YouTube 或 B 站的受支持页面抓取当前已加载内容，并导出 CSV。",
   "permissions": [
     "tabs"
   ],
   "host_permissions": [
     "https://www.youtube.com/*",
-    "https://youtube.com/*"
+    "https://youtube.com/*",
+    "https://space.bilibili.com/*"
   ],
   "action": {
-    "default_title": "YouTube 当前页导出",
+    "default_title": "多平台当前页导出",
     "default_popup": "popup.html"
   },
   "content_scripts": [
     {
       "matches": [
         "https://www.youtube.com/*",
-        "https://youtube.com/*"
+        "https://youtube.com/*",
+        "https://space.bilibili.com/*"
       ],
       "js": [
         "lib/extractor.js",
+        "core/schema.js",
+        "platforms/youtube/detectors.js",
+        "platforms/youtube/search-results.js",
+        "platforms/youtube/channel-videos.js",
+        "platforms/bilibili/detectors.js",
+        "platforms/bilibili/space-videos.js",
+        "core/router.js",
         "content.js"
       ],
       "run_at": "document_idle"

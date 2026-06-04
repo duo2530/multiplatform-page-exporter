@@ -1,9 +1,10 @@
 (function () {
-  const extractor = globalThis.ExtractorUtils;
   const csvUtils = globalThis.CsvUtils;
+  const exportSchema = globalThis.ExportSchema;
 
   const state = {
     channelName: "",
+    platform: "",
     pageType: "",
     records: [],
   };
@@ -33,7 +34,7 @@
     elements.tableBody.innerHTML = "";
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 4;
+    cell.colSpan = 8;
     cell.className = "empty-cell";
     cell.textContent = message;
     row.appendChild(cell);
@@ -46,37 +47,55 @@
     for (const record of records) {
       const row = document.createElement("tr");
 
+      const platformCell = document.createElement("td");
+      platformCell.textContent = record.platform || "";
+
+      const pageTypeCell = document.createElement("td");
+      pageTypeCell.textContent = record.pageType || "";
+
       const titleCell = document.createElement("td");
       titleCell.textContent = record.title;
 
       const viewCountCell = document.createElement("td");
-      viewCountCell.textContent = record.viewCount || "";
+      viewCountCell.textContent = record.viewCountText || record.viewCount || "";
+
+      const viewCountValueCell = document.createElement("td");
+      viewCountValueCell.textContent = String(record.viewCountValue ?? 0);
 
       const channelUrlCell = document.createElement("td");
-      if (record.channelUrl) {
+      const authorUrl = record.authorUrl || record.channelUrl || "";
+      if (authorUrl) {
         const channelLink = document.createElement("a");
-        channelLink.href = record.channelUrl;
+        channelLink.href = authorUrl;
         channelLink.target = "_blank";
         channelLink.rel = "noreferrer";
         channelLink.className = "video-link";
-        channelLink.textContent = record.channelUrl;
+        channelLink.textContent = authorUrl;
         channelUrlCell.appendChild(channelLink);
       }
 
+      const durationCell = document.createElement("td");
+      durationCell.textContent = record.durationText || record.duration || "";
+
       const urlCell = document.createElement("td");
-      if (record.url) {
+      const contentUrl = record.contentUrl || record.url || "";
+      if (contentUrl) {
         const link = document.createElement("a");
-        link.href = record.url;
+        link.href = contentUrl;
         link.target = "_blank";
         link.rel = "noreferrer";
         link.className = "video-link";
-        link.textContent = record.url;
+        link.textContent = contentUrl;
         urlCell.appendChild(link);
       }
 
+      row.appendChild(platformCell);
+      row.appendChild(pageTypeCell);
       row.appendChild(titleCell);
       row.appendChild(viewCountCell);
+      row.appendChild(viewCountValueCell);
       row.appendChild(channelUrlCell);
+      row.appendChild(durationCell);
       row.appendChild(urlCell);
       elements.tableBody.appendChild(row);
     }
@@ -97,7 +116,7 @@
     });
 
     if (!response) {
-      throw new Error("插件没有收到页面响应。请确认当前标签页已打开 YouTube。");
+      throw new Error("插件没有收到页面响应。请确认当前标签页已打开受支持的平台页面。");
     }
 
     return response;
@@ -106,7 +125,7 @@
   async function loadCurrentPageVideos() {
     elements.exportButton.disabled = true;
     setStatus("正在抓取当前页面...", false);
-    setHint("搜索结果页或频道 /videos 页都支持。请先让当前页面的目标卡片加载出来。");
+    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页，以及 B 站 UP 主页投稿视频页。");
     setCount(0);
     renderEmpty("正在抓取...");
 
@@ -114,6 +133,7 @@
       const result = await requestVideosFromPage();
       if (!result.ok) {
         state.channelName = "";
+        state.platform = "";
         state.pageType = "";
         state.records = [];
         setStatus("抓取失败", true);
@@ -124,6 +144,7 @@
       }
 
       state.channelName = result.channelName || "";
+      state.platform = result.platform || "";
       state.pageType = result.pageType || "";
       state.records = Array.isArray(result.records) ? result.records : [];
       elements.exportButton.disabled = state.records.length === 0;
@@ -133,12 +154,13 @@
       renderTable(state.records);
     } catch (error) {
       state.channelName = "";
+      state.platform = "";
       state.pageType = "";
       state.records = [];
       setStatus("抓取失败", true);
       setHint(error.message || "抓取失败，请刷新当前页面后重试。");
       setCount(0);
-      renderEmpty("抓取失败，请确认当前页面是 YouTube 搜索结果页或频道 /videos 页面。");
+      renderEmpty("抓取失败，请确认当前页面是受支持的平台页面。");
     }
   }
 
@@ -147,7 +169,11 @@
       return;
     }
 
-    const filename = extractor.buildExportFilename(state.channelName);
+    const filename = exportSchema.buildExportFilename({
+      platform: state.platform,
+      pageType: state.pageType,
+      label: state.channelName,
+    });
     const content = csvUtils.buildCsvContent(state.records);
     csvUtils.downloadCsv(filename, content);
   }
