@@ -1,0 +1,242 @@
+# extension/AGENTS.md
+
+## 1. 作用范围
+
+本文件只约束 `extension/` 目录下的浏览器插件代码。
+
+该插件当前定位不是“全站爬虫”或“后台批量采集器”，而是：
+
+1. 识别当前浏览器标签页是否为受支持页面
+2. 抓取当前页面上“已经加载出来”的列表数据
+3. 按模板投影为表格列
+4. 提供复制到剪贴板与导出 CSV 能力
+
+因此，修改插件时优先保持：
+
+1. 当前页导出体验稳定
+2. 模板与字段契约稳定
+3. 页面识别与抓取逻辑清晰可测
+4. 不要把逻辑改成重型框架或后台服务
+
+---
+
+## 2. 当前支持页面
+
+当前只支持以下页面类型：
+
+1. YouTube 搜索结果页
+   - 例如：`https://www.youtube.com/results?...`
+2. YouTube 频道 `/videos` 页面
+   - 例如：`https://www.youtube.com/@xxx/videos`
+3. B 站 UP 主页投稿视频页
+   - 例如：`https://space.bilibili.com/<mid>/upload/video`
+
+明确不支持：
+
+1. YouTube watch 播放页
+2. B 站普通视频播放页 `https://www.bilibili.com/video/...`
+3. B 站合集、直播、收藏夹、搜索页
+4. 任何未在 `manifest.json` 与 detector 中显式声明的平台页面
+
+如果要扩展页面支持，必须同时改以下几层：
+
+1. `manifest.json` 的 `host_permissions` 与 `content_scripts.matches`
+2. `platforms/<platform>/detectors.js`
+3. `platforms/<platform>/<page>.js`
+4. 默认模板 `core/templates.js`
+5. 至少补 1 个对应测试
+
+---
+
+## 3. 目录职责
+
+- `manifest.json`
+  - 插件权限、注入范围、popup、options 配置
+- `content.js`
+  - 内容脚本入口，负责接收 popup 消息并调用 router
+- `popup.*`
+  - 当前页抓取结果展示、复制、导出入口
+- `settings.*`
+  - 模板管理页
+- `core/`
+  - 平台无关的核心能力
+  - 包括路由、字段 schema、列定义、模板、popup 状态、settings 状态
+- `lib/`
+  - 纯工具函数
+  - 例如 CSV、剪贴板、通用提取辅助
+- `platforms/`
+  - 各平台的 detector 与页面 scraper
+- `tests/`
+  - Node 原生测试，优先覆盖纯函数和页面识别规则
+
+---
+
+## 4. 架构约定
+
+插件当前遵循：
+
+1. `popup.js` 只负责 UI 与消息发送，不负责 DOM 抓取细节
+2. `content.js` 只负责接消息并转给 `core/router.js`
+3. `core/router.js` 只负责：
+   - 根据 URL 判定平台与页面类型
+   - 选择对应 scraper
+4. `platforms/*/*.js` 只负责当前页面 DOM 抓取与平台字段整理
+5. `core/schema.js` 负责统一标准记录结构
+6. `core/templates.js` + `core/projection.js` 负责模板匹配与列投影
+
+不要把以下逻辑混在一起：
+
+1. popup DOM 渲染
+2. 页面 DOM 抓取
+3. URL 识别
+4. 模板存储
+5. CSV 序列化
+
+---
+
+## 5. 数据契约
+
+标准导出记录当前围绕这些字段：
+
+1. `title`
+2. `viewCountText`
+3. `viewCountValue`
+4. `authorUrl`
+5. `durationText`
+6. `contentUrl`
+7. `platform`
+8. `pageType`
+
+修改原则：
+
+1. 不要随意改字段 key
+2. 优先新增字段，不要重命名旧字段
+3. 若新增字段，必须同步更新：
+   - `core/columns.js`
+   - `core/schema.js`
+   - 默认模板或相关模板
+   - 至少一个测试
+4. `schema.normalizeRecord()` 仍应是唯一标准化入口
+
+---
+
+## 6. 模板系统约定
+
+模板是插件的重要能力，不是附属功能。
+
+当前模板能力包括：
+
+1. 按 URL pattern 命中模板
+2. 控制导出列是否启用
+3. 控制列顺序
+4. 控制模板优先级
+
+修改模板系统时要保持：
+
+1. `chrome.storage.local` 中已保存模板可继续读取
+2. 老模板缺列时能自动补齐
+3. 每个模板至少保留一列
+4. 默认模板仍可开箱即用
+
+不要把模板逻辑硬编码回 popup。
+
+---
+
+## 7. DOM 抓取原则
+
+这是前端页面抓取插件，不是服务端解析器。
+
+因此要遵守：
+
+1. 只抓“当前页面已经渲染出来”的内容
+2. 找不到数据时，优先给明确提示，让用户滚动页面或等待加载
+3. 尽量使用稳定 selector，避免依赖过深的视觉层级
+4. 去重逻辑要稳定，优先按视频唯一标识去重
+5. 平台归一化 URL 要统一
+6. 对缺字段条目要尽量跳过，不要生成脏数据
+
+不要在插件里默认加入：
+
+1. 登录绕过
+2. 网络拦截式爬虫
+3. 后台翻页采集
+4. 大规模自动滚动控制
+
+如确实需要升级到这些能力，应先在 `docs/` 写设计说明。
+
+---
+
+## 8. UI 修改原则
+
+popup 和 settings 目前是轻量原生页面。
+
+修改时优先：
+
+1. 保持原生 HTML/CSS/JS
+2. 保持无构建步骤可直接加载
+3. 保持按钮状态、错误提示、空状态明确
+4. 保持“先抓取，再复制/导出”的单步心智模型
+
+如无明确必要，不要引入：
+
+1. React / Vue / Svelte
+2. 打包器
+3. TypeScript 编译链
+4. 状态管理框架
+
+---
+
+## 9. 测试要求
+
+该目录当前使用 Node 原生测试。
+
+新增或修改逻辑时，优先补以下类型测试：
+
+1. detector URL 识别测试
+2. router 路由分发测试
+3. schema / projection / template 纯函数测试
+4. 平台归一化函数测试
+5. manifest 基本约束测试
+
+建议验证命令：
+
+```powershell
+node --test extension/tests/*.test.js
+```
+
+如果只验证单个文件：
+
+```powershell
+node --test extension/tests/router.test.js
+```
+
+---
+
+## 10. 修改时的硬规则
+
+1. 不要把插件改成需要构建后才能加载，除非用户明确要求
+2. 不要为了支持单个平台页面，破坏已有页面类型的检测
+3. 不要随意扩大 host 权限
+4. 不要把平台专属逻辑塞进 `core/`
+5. 不要让 popup 直接依赖平台 DOM
+6. 不要删除默认模板，除非用户明确要求
+7. 不要无测试地改动 detector、router、schema、template 核心逻辑
+
+---
+
+## 11. 你在这个目录中的角色
+
+你在 `extension/` 下的任务是：
+
+1. 维护一个轻量、直接可加载的浏览器插件
+2. 保持当前页导出链路稳定
+3. 让平台扩展方式清晰
+4. 让字段、模板、导出行为可预测
+5. 出问题时便于快速定位是页面识别、DOM 抓取、模板命中还是导出层的问题
+
+判断标准不是“做得多高级”，而是：
+
+1. 当前页能不能稳定抓到
+2. 导出结果能不能直接用
+3. 模板是否可维护
+4. 增加一个新页面类型时是否容易扩展
