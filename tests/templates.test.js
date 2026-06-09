@@ -10,9 +10,10 @@ const {
 } = require("../core/templates.js");
 
 test("templates exposes defaults for youtube and bilibili", () => {
-  assert.equal(DEFAULT_TEMPLATES.length, 3);
+  assert.equal(DEFAULT_TEMPLATES.length, 4);
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
+  assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
 });
 
 test("createUrlMatcher supports wildcard matching", () => {
@@ -47,9 +48,9 @@ test("loadTemplates initializes defaults when storage is empty", async () => {
 
   const templates = await loadTemplates(storage);
 
-  assert.equal(templates.length, 3);
+  assert.equal(templates.length, 4);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].templates.length, 3);
+  assert.equal(calls[0].templates.length, 4);
 });
 
 test("saveTemplates rejects templates with no enabled columns", async () => {

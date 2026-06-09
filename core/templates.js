@@ -40,6 +40,12 @@
       ["*://space.bilibili.com/*/upload/video*"],
       ["title", "viewCountText", "viewCountValue", "durationText", "contentUrl"],
     ),
+    buildTemplate(
+      "bilibili-video-multi-page",
+      "B 站多 P 播放页",
+      ["*://www.bilibili.com/video/*"],
+      ["title", "durationText", "contentUrl"],
+    ),
   ];
 
   function escapeRegExp(text) {

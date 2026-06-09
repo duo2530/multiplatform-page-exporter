@@ -2,9 +2,11 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const {
+  extractBilibiliInitialState,
   extractLinkTitle,
   findPrimaryVideoLink,
   parseViewCountText,
+  parseWindowAssignedJson,
   resolveChannelName,
   normalizeVideoRecords,
   normalizeSearchResultRecords,
@@ -223,4 +225,38 @@ test("resolveChannelName falls back to current url handle before stale titles", 
     }),
     "FreshHandle",
   );
+});
+
+test("parseWindowAssignedJson reads inline assigned json object", () => {
+  const scriptText = 'window.__INITIAL_STATE__={"bvid":"BV1RPET6tEp2","videoData":{"pages":[{"page":1},{"page":2}]}};(function(){})();';
+  assert.deepEqual(parseWindowAssignedJson(scriptText, "__INITIAL_STATE__"), {
+    bvid: "BV1RPET6tEp2",
+    videoData: {
+      pages: [{ page: 1 }, { page: 2 }],
+    },
+  });
+});
+
+test("extractBilibiliInitialState reads initial state from document scripts", () => {
+  const doc = {
+    querySelectorAll(selector) {
+      assert.equal(selector, "script");
+      return [
+        { textContent: "console.log('before');" },
+        {
+          textContent: 'window.__INITIAL_STATE__={"bvid":"BV1RPET6tEp2","videoData":{"pages":[{"page":1,"part":"第一集","duration":100},{"page":2,"part":"第二集","duration":200}]}};',
+        },
+      ];
+    },
+  };
+
+  assert.deepEqual(extractBilibiliInitialState(doc), {
+    bvid: "BV1RPET6tEp2",
+    videoData: {
+      pages: [
+        { page: 1, part: "第一集", duration: 100 },
+        { page: 2, part: "第二集", duration: 200 },
+      ],
+    },
+  });
 });

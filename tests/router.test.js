@@ -28,11 +28,42 @@ test("youtube detector identifies search results and channel videos pages", () =
 
 test("bilibili detector identifies uploader video page", () => {
   assert.equal(
-    detectBilibiliPageType("https://space.bilibili.com/3546902345812721/upload/video"),
+    detectBilibiliPageType({}, "https://space.bilibili.com/3546902345812721/upload/video"),
     "space-videos",
   );
   assert.equal(
-    detectBilibiliPageType("https://www.bilibili.com/video/BV1K9Vm6UEwx"),
+    detectBilibiliPageType({}, "https://www.bilibili.com/video/BV1K9Vm6UEwx"),
+    null,
+  );
+});
+
+test("bilibili detector identifies only multi-page video pages", () => {
+  const multiPageDoc = {
+    querySelectorAll() {
+      return [
+        {
+          textContent: 'window.__INITIAL_STATE__={"videoData":{"pages":[{"page":1,"part":"第一集","duration":120},{"page":2,"part":"第二集","duration":180}]}};',
+        },
+      ];
+    },
+  };
+  assert.equal(
+    detectBilibiliPageType(multiPageDoc, "https://www.bilibili.com/video/BV1RPET6tEp2"),
+    "video-multi-page",
+  );
+
+  const singlePageDoc = {
+    querySelectorAll() {
+      return [
+        {
+          textContent: 'window.__INITIAL_STATE__={"videoData":{"pages":[{"page":1,"part":"只有一集","duration":120}]}};',
+        },
+      ];
+    },
+  };
+
+  assert.equal(
+    detectBilibiliPageType(singlePageDoc, "https://www.bilibili.com/video/BV1K9Vm6UEwx"),
     null,
   );
 });
@@ -42,7 +73,7 @@ test("router selects scraper by platform and page type", () => {
   const router = createRouter([
     {
       platform: "youtube",
-      detectPageType(url) {
+      detectPageType(_doc, url) {
         return /youtube/.test(url) ? "search-results" : null;
       },
       scrapers: {
@@ -56,7 +87,7 @@ test("router selects scraper by platform and page type", () => {
     },
     {
       platform: "bilibili",
-      detectPageType(url) {
+      detectPageType(_doc, url) {
         return /bilibili/.test(url) ? "space-videos" : null;
       },
       scrapers: {
@@ -84,6 +115,6 @@ test("router returns unsupported response when no platform page matches", () => 
 
   assert.deepEqual(result, {
     ok: false,
-    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面，或 B 站 UP 主页投稿视频页后再试。",
+    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页，或 B 站多 P 播放页后再试。",
   });
 });

@@ -1,5 +1,6 @@
 (function () {
   const clipboardUtils = globalThis.ClipboardUtils;
+  const debug = globalThis.ExtensionDebug;
   const csvUtils = globalThis.CsvUtils;
   const exportSchema = globalThis.ExportSchema;
   const templateUtils = globalThis.ExportTemplates;
@@ -14,6 +15,8 @@
     columns: [],
     rows: [],
   };
+
+  debug?.ensureDefaultFlag?.(globalThis);
 
   const elements = {
     countText: document.getElementById("countText"),
@@ -96,6 +99,11 @@
       throw new Error("没有找到当前标签页。");
     }
 
+    debug?.log?.("popup sending scrape request", {
+      tabId: activeTab.id,
+      url: activeTab.url || "",
+      title: activeTab.title || "",
+    });
     const response = await chrome.tabs.sendMessage(activeTab.id, {
       type: "SCRAPE_YOUTUBE_VIDEOS",
     });
@@ -104,6 +112,13 @@
       throw new Error("插件没有收到页面响应。请确认当前标签页已打开受支持的平台页面。");
     }
 
+    debug?.log?.("popup received scrape response", {
+      ok: response?.ok,
+      platform: response?.platform || "",
+      pageType: response?.pageType || "",
+      total: response?.total || 0,
+      error: response?.error || "",
+    });
     return response;
   }
 
@@ -111,7 +126,7 @@
     elements.copyButton.disabled = true;
     elements.exportButton.disabled = true;
     setStatus("正在抓取当前页面...", false);
-    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页，以及 B 站 UP 主页投稿视频页。");
+    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页、B 站 UP 主页投稿视频页，以及 B 站多 P 播放页。");
     setCount(0);
     renderEmpty("正在抓取...");
 
@@ -128,6 +143,14 @@
         scrapeResult,
         template,
         projected,
+      });
+      debug?.log?.("popup resolved page state", {
+        scrapeOk: scrapeResult?.ok,
+        matchedTemplateId: template?.id || "",
+        matchedTemplateName: template?.name || "",
+        resolvedKind: resolved?.kind || "",
+        projectedColumns: projected?.columns?.map((column) => column.key) || [],
+        projectedRowCount: projected?.rows?.length || 0,
       });
 
       state.channelName = scrapeResult.channelName || "";
@@ -164,6 +187,9 @@
       setCount(scrapeResult.total || 0);
       renderTable(resolved.columns, resolved.rows);
     } catch (error) {
+      debug?.log?.("popup loadCurrentPageVideos failed", {
+        message: error?.message || String(error),
+      });
       state.channelName = "";
       state.platform = "";
       state.pageType = "";

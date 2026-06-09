@@ -6,7 +6,8 @@
 
   root.PlatformRouter = factory();
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  const UNSUPPORTED_ERROR = "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面，或 B 站 UP 主页投稿视频页后再试。";
+  const debug = globalThis.ExtensionDebug;
+  const UNSUPPORTED_ERROR = "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页，或 B 站多 P 播放页后再试。";
 
   function createRouter(platforms) {
     const activePlatforms = Array.isArray(platforms) ? platforms : [];
@@ -17,23 +18,45 @@
           continue;
         }
 
-        const pageType = platform.detectPageType(currentUrl);
+        const pageType = platform.detectPageType(doc, currentUrl);
+        debug?.log?.("router detectPageType result", {
+          url: currentUrl,
+          platform: platform.platform,
+          pageType: pageType || "",
+        });
         if (!pageType) {
           continue;
         }
 
         const scraper = platform.scrapers?.[pageType];
         if (!scraper || typeof scraper.scrape !== "function") {
+          debug?.log?.("router missing scraper for pageType", {
+            url: currentUrl,
+            platform: platform.platform,
+            pageType,
+          });
           break;
         }
 
-        return scraper.scrape(doc, {
+        const result = scraper.scrape(doc, {
           currentUrl,
           pageType,
           platform: platform.platform,
         });
+        debug?.log?.("router scraper result", {
+          url: currentUrl,
+          platform: platform.platform,
+          pageType,
+          ok: result?.ok,
+          total: result?.total || 0,
+          error: result?.error || "",
+        });
+        return result;
       }
 
+      debug?.log?.("router unsupported page", {
+        url: currentUrl,
+      });
       return {
         ok: false,
         error: UNSUPPORTED_ERROR,
@@ -61,6 +84,7 @@
         detectPageType: rootObject.BilibiliDetectors?.detectBilibiliPageType,
         scrapers: {
           "space-videos": rootObject.BilibiliSpaceVideosPage,
+          "video-multi-page": rootObject.BilibiliMultiPageVideoPage,
         },
       },
     ]);

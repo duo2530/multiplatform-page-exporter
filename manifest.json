@@ -10,28 +10,43 @@
   "host_permissions": [
     "https://www.youtube.com/*",
     "https://youtube.com/*",
-    "https://space.bilibili.com/*"
+    "https://space.bilibili.com/*",
+    "https://www.bilibili.com/*"
   ],
   "action": {
     "default_title": "多平台当前页导出",
     "default_popup": "popup.html"
   },
   "options_page": "settings.html",
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "page-bridge/bilibili-state.js"
+      ],
+      "matches": [
+        "https://www.bilibili.com/*"
+      ]
+    }
+  ],
   "content_scripts": [
     {
       "matches": [
         "https://www.youtube.com/*",
         "https://youtube.com/*",
-        "https://space.bilibili.com/*"
+        "https://space.bilibili.com/*",
+        "https://www.bilibili.com/*"
       ],
       "js": [
         "lib/extractor.js",
+        "core/config.js",
+        "core/debug.js",
         "core/schema.js",
         "platforms/youtube/detectors.js",
         "platforms/youtube/search-results.js",
         "platforms/youtube/channel-videos.js",
         "platforms/bilibili/detectors.js",
         "platforms/bilibili/space-videos.js",
+        "platforms/bilibili/video-multi-page.js",
         "core/router.js",
         "content.js"
       ],

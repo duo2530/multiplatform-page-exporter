@@ -4,6 +4,9 @@ const assert = require("node:assert/strict");
 const {
   normalizeBilibiliSpaceVideoRecords,
 } = require("../platforms/bilibili/space-videos.js");
+const {
+  normalizeBilibiliMultiPageVideoRecords,
+} = require("../platforms/bilibili/video-multi-page.js");
 
 test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes duplicates", () => {
   const records = normalizeBilibiliSpaceVideoRecords([
@@ -57,6 +60,67 @@ test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes dupli
       channelUrl: "",
       viewCount: "81",
       duration: "07:36",
+    },
+  ]);
+});
+
+test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations for multi-page video", () => {
+  const records = normalizeBilibiliMultiPageVideoRecords({
+    bvid: "BV1RPET6tEp2",
+    currentUrl: "https://www.bilibili.com/video/BV1RPET6tEp2/?vd_source=testsource",
+    pages: [
+      { page: 1, part: "01_Vibe Coding课程介绍", duration: 469 },
+      { page: 2, part: "02_Vibe Coding介绍", duration: 615 },
+      { page: 2, part: "02_Vibe Coding介绍重复", duration: 615 },
+      { page: 68, part: "68_Vibe Coding总结", duration: 263 },
+    ],
+  });
+
+  assert.deepEqual(records, [
+    {
+      index: 1,
+      platform: "bilibili",
+      pageType: "video-multi-page",
+      title: "01_Vibe Coding课程介绍",
+      contentUrl: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=1&vd_source=testsource",
+      authorUrl: "",
+      viewCountText: "",
+      viewCountValue: 0,
+      durationText: "07:49",
+      url: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=1&vd_source=testsource",
+      channelUrl: "",
+      viewCount: "",
+      duration: "07:49",
+    },
+    {
+      index: 2,
+      platform: "bilibili",
+      pageType: "video-multi-page",
+      title: "02_Vibe Coding介绍",
+      contentUrl: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=2&vd_source=testsource",
+      authorUrl: "",
+      viewCountText: "",
+      viewCountValue: 0,
+      durationText: "10:15",
+      url: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=2&vd_source=testsource",
+      channelUrl: "",
+      viewCount: "",
+      duration: "10:15",
+    },
+    {
+      index: 3,
+      platform: "bilibili",
+      pageType: "video-multi-page",
+      title: "68_Vibe Coding总结",
+      contentUrl: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=68&vd_source=testsource",
+      authorUrl: "",
+      viewCountText: "",
+      viewCountValue: 0,
+      durationText: "04:23",
+      url: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=68&vd_source=testsource",
+      channelUrl: "",
+      viewCount: "",
+      duration: "04:23",
     },
   ]);
 });
