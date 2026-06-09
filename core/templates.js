@@ -82,8 +82,11 @@
       (template.columns || []).map((column) => [column.key, Boolean(column.enabled)]),
     );
     const columns = [];
+    const normalizedOrder = (template.columns || [])
+      .map((column) => column.key)
+      .filter((key, index, list) => allColumnKeys.includes(key) && list.indexOf(key) === index);
 
-    for (const key of allColumnKeys) {
+    for (const key of normalizedOrder) {
       if (byKey.has(key)) {
         columns.push({ key, enabled: byKey.get(key) });
       }

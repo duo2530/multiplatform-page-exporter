@@ -70,3 +70,30 @@ test("saveTemplates rejects templates with no enabled columns", async () => {
     /至少启用一列/,
   );
 });
+
+test("saveTemplates preserves custom column order", async () => {
+  let savedValue = null;
+  const storage = {
+    async set(value) {
+      savedValue = value;
+    },
+  };
+
+  await saveTemplates(storage, [
+    {
+      id: "bilibili-video-multi-page",
+      name: "B 站多 P 播放页",
+      urlPatterns: ["*://www.bilibili.com/video/*"],
+      columns: [
+        { key: "title", enabled: true },
+        { key: "contentUrl", enabled: true },
+        { key: "durationText", enabled: true },
+      ],
+    },
+  ]);
+
+  assert.deepEqual(
+    savedValue.templates[0].columns.slice(0, 3).map((column) => column.key),
+    ["title", "contentUrl", "durationText"],
+  );
+});
