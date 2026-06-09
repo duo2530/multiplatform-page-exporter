@@ -27,7 +27,6 @@
 
       return {
         bvid: match[1],
-        vdSource: url.searchParams.get("vd_source") || "",
       };
     } catch (_error) {
       return null;
@@ -51,17 +50,14 @@
     return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   }
 
-  function buildPageUrl(bvid, pageNumber, vdSource) {
+  function buildPageUrl(bvid, pageNumber) {
     const url = new URL(`https://www.bilibili.com/video/${bvid}/`);
     url.searchParams.set("p", String(pageNumber));
-    if (vdSource) {
-      url.searchParams.set("vd_source", vdSource);
-    }
     return url.toString();
   }
 
   function normalizeBilibiliMultiPageVideoRecords({ bvid, currentUrl, pages }) {
-    const base = normalizeBilibiliVideoPageUrl(currentUrl) || { bvid, vdSource: "" };
+    const base = normalizeBilibiliVideoPageUrl(currentUrl) || { bvid };
     const resolvedBvid = bvid || base.bvid;
     const seenPages = new Set();
     const records = [];
@@ -79,7 +75,7 @@
       }
 
       seenPages.add(pageNumber);
-      const contentUrl = buildPageUrl(resolvedBvid, pageNumber, base.vdSource);
+      const contentUrl = buildPageUrl(resolvedBvid, pageNumber);
       records.push(schema.normalizeRecord({
         index: records.length + 1,
         platform: "bilibili",
