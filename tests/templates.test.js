@@ -14,6 +14,12 @@ test("templates exposes defaults for youtube and bilibili", () => {
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
   assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
+  assert.equal(
+    DEFAULT_TEMPLATES[2].columns.some(
+      (column) => column.key === "publishDateText" && column.enabled,
+    ),
+    true,
+  );
 });
 
 test("createUrlMatcher supports wildcard matching", () => {

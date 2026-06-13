@@ -12,6 +12,7 @@
     { key: "viewCountValue", label: "播放量数值" },
     { key: "authorUrl", label: "发布者链接" },
     { key: "durationText", label: "时长" },
+    { key: "publishDateText", label: "发布日期" },
     { key: "contentUrl", label: "内容链接" },
     { key: "platform", label: "平台" },
     { key: "pageType", label: "页面类型" },

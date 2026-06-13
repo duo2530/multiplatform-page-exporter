@@ -45,6 +45,7 @@
         contentUrl: titleLink?.href || coverLink?.href || "",
         viewCountText: statTexts[0] || "",
         durationText: statTexts[2] || "",
+        publishDateText: card.querySelector(".bili-video-card__subtitle")?.textContent?.trim() || "",
       };
     });
   }
@@ -80,6 +81,7 @@
         viewCountText,
         viewCountValue: extractor.parseViewCountText(viewCountText),
         durationText,
+        publishDateText: rawRecord?.publishDateText,
       }));
     }
 

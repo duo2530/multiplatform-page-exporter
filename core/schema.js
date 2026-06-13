@@ -8,6 +8,32 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const INVALID_FILENAME_CHARS = /[\\/:*?"<>|]/g;
 
+  function padDatePart(value) {
+    return String(value).padStart(2, "0");
+  }
+
+  function normalizePublishDateText(value) {
+    const raw = String(value || "").trim();
+    if (!raw) {
+      return "";
+    }
+
+    let match = raw.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if (match) {
+      const [, year, month, day] = match;
+      return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+    }
+
+    match = raw.match(/^(\d{1,2})[-/.](\d{1,2})$/);
+    if (match) {
+      const [, month, day] = match;
+      const year = new Date().getFullYear();
+      return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+    }
+
+    return "";
+  }
+
   function normalizeRecord(record) {
     const platform = record?.platform || "";
     const pageType = record?.pageType || "";
@@ -17,6 +43,7 @@
     const viewCountText = record?.viewCountText || record?.viewCount || "";
     const viewCountValue = Number.isFinite(record?.viewCountValue) ? record.viewCountValue : 0;
     const durationText = record?.durationText || record?.duration || "";
+    const publishDateText = normalizePublishDateText(record?.publishDateText || "");
 
     return {
       index: record?.index || 0,
@@ -28,6 +55,7 @@
       viewCountText,
       viewCountValue,
       durationText,
+      publishDateText,
       url: contentUrl,
       channelUrl: authorUrl,
       viewCount: viewCountText,
@@ -72,6 +100,7 @@
     buildExportFilename,
     createErrorResponse,
     createSuccessResponse,
+    normalizePublishDateText,
     normalizeRecord,
   };
 });

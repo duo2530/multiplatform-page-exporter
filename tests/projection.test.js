@@ -19,6 +19,7 @@ test("columns exports fixed unified field pool", () => {
       "viewCountValue",
       "authorUrl",
       "durationText",
+      "publishDateText",
       "contentUrl",
       "platform",
       "pageType",
@@ -29,12 +30,14 @@ test("columns exports fixed unified field pool", () => {
 test("columns exposes label map and default order", () => {
   const map = getColumnDefinitionMap();
   assert.equal(map.title.label, "标题");
+  assert.equal(map.publishDateText.label, "发布日期");
   assert.deepEqual(getDefaultColumnOrder(), [
     "title",
     "viewCountText",
     "viewCountValue",
     "authorUrl",
     "durationText",
+    "publishDateText",
     "contentUrl",
     "platform",
     "pageType",

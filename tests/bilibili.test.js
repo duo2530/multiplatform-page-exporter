@@ -15,20 +15,24 @@ test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes dupli
       contentUrl: "https://www.bilibili.com/video/BV1K9Vm6UEwx/?spm_id_from=333.1387.upload.video_card.click",
       viewCountText: "1.2万",
       durationText: "09:55",
+      publishDateText: "06-11",
     },
     {
       title: "视频一重复",
       contentUrl: "https://www.bilibili.com/video/BV1K9Vm6UEwx/",
       viewCountText: "9999",
       durationText: "09:55",
+      publishDateText: "06-12",
     },
     {
       title: "视频二",
       contentUrl: "https://www.bilibili.com/video/BV1sdVm67ESz/",
       viewCountText: "81",
       durationText: "07:36",
+      publishDateText: "2025/06/07",
     },
   ]);
+  const currentYear = new Date().getFullYear();
 
   assert.deepEqual(records, [
     {
@@ -41,6 +45,7 @@ test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes dupli
       viewCountText: "1.2万",
       viewCountValue: 12000,
       durationText: "09:55",
+      publishDateText: `${currentYear}-06-11`,
       url: "https://www.bilibili.com/video/BV1K9Vm6UEwx",
       channelUrl: "",
       viewCount: "1.2万",
@@ -56,6 +61,7 @@ test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes dupli
       viewCountText: "81",
       viewCountValue: 81,
       durationText: "07:36",
+      publishDateText: "2025-06-07",
       url: "https://www.bilibili.com/video/BV1sdVm67ESz",
       channelUrl: "",
       viewCount: "81",
@@ -87,6 +93,7 @@ test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations 
       viewCountText: "",
       viewCountValue: 0,
       durationText: "07:49",
+      publishDateText: "",
       url: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=1",
       channelUrl: "",
       viewCount: "",
@@ -102,6 +109,7 @@ test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations 
       viewCountText: "",
       viewCountValue: 0,
       durationText: "10:15",
+      publishDateText: "",
       url: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=2",
       channelUrl: "",
       viewCount: "",
@@ -117,6 +125,7 @@ test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations 
       viewCountText: "",
       viewCountValue: 0,
       durationText: "04:23",
+      publishDateText: "",
       url: "https://www.bilibili.com/video/BV1RPET6tEp2/?p=68",
       channelUrl: "",
       viewCount: "",

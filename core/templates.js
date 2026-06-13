@@ -38,7 +38,7 @@
       "bilibili-space-videos",
       "B 站投稿视频",
       ["*://space.bilibili.com/*/upload/video*"],
-      ["title", "viewCountText", "viewCountValue", "durationText", "contentUrl"],
+      ["title", "viewCountText", "viewCountValue", "durationText", "publishDateText", "contentUrl"],
     ),
     buildTemplate(
       "bilibili-video-multi-page",
