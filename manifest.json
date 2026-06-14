@@ -11,7 +11,8 @@
     "https://www.youtube.com/*",
     "https://youtube.com/*",
     "https://space.bilibili.com/*",
-    "https://www.bilibili.com/*"
+    "https://www.bilibili.com/*",
+    "https://weread.qq.com/*"
   ],
   "action": {
     "default_title": "多平台当前页导出",
@@ -26,6 +27,14 @@
       "matches": [
         "https://www.bilibili.com/*"
       ]
+    },
+    {
+      "resources": [
+        "page-bridge/weread-canvas.js"
+      ],
+      "matches": [
+        "https://weread.qq.com/*"
+      ]
     }
   ],
   "content_scripts": [
@@ -34,7 +43,8 @@
         "https://www.youtube.com/*",
         "https://youtube.com/*",
         "https://space.bilibili.com/*",
-        "https://www.bilibili.com/*"
+        "https://www.bilibili.com/*",
+        "https://weread.qq.com/*"
       ],
       "js": [
         "lib/extractor.js",
@@ -47,6 +57,8 @@
         "platforms/bilibili/detectors.js",
         "platforms/bilibili/space-videos.js",
         "platforms/bilibili/video-multi-page.js",
+        "platforms/weread/detectors.js",
+        "platforms/weread/reader.js",
         "core/router.js",
         "content.js"
       ],

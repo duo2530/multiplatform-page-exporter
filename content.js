@@ -18,6 +18,15 @@
     }
   }
 
+  function isWeReadReaderPage(urlString) {
+    try {
+      const url = new URL(urlString);
+      return url.hostname === "weread.qq.com" && /^\/web\/reader\/.+$/i.test(url.pathname);
+    } catch (_error) {
+      return false;
+    }
+  }
+
   function cacheBilibiliInitialState(state) {
     const cacheKey = extractor?.BILIBILI_STATE_CACHE_KEY || "__TOPIC_ASSISTANT_PAGE_STATE_CACHE__";
     if (!globalThis[cacheKey]) {
@@ -78,6 +87,78 @@
     });
   }
 
+  let wereadBridgeLoaded = false;
+
+  function ensureWeReadCanvasBridge() {
+    return new Promise((resolve) => {
+      if (wereadBridgeLoaded) {
+        resolve(true);
+        return;
+      }
+
+      const bridgeUrl = chrome.runtime.getURL("page-bridge/weread-canvas.js");
+      const script = document.createElement("script");
+      script.src = bridgeUrl;
+      script.async = false;
+      script.onload = () => {
+        debug?.log?.("content weread canvas bridge script loaded", {
+          bridgeUrl,
+        });
+        wereadBridgeLoaded = true;
+        if (script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+        resolve(true);
+      };
+      script.onerror = () => {
+        if (script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+        resolve(false);
+      };
+
+      (document.head || document.documentElement).appendChild(script);
+    });
+  }
+
+  function requestWeReadPageCharsFromPage() {
+    return new Promise((resolve) => {
+      const timeoutMs = 1500;
+
+      function cleanup(handler, timer) {
+        window.removeEventListener("message", handler);
+        if (timer) {
+          clearTimeout(timer);
+        }
+      }
+
+      const handler = (event) => {
+        if (event.source !== window) {
+          return;
+        }
+
+        const data = event.data;
+        if (data?.source !== "topic-assistant-extension-page-bridge" || data?.type !== "WEREAD_PAGE_CHARS_RESPONSE") {
+          return;
+        }
+
+        cleanup(handler, timer);
+        resolve(Array.isArray(data.chars) ? data.chars : []);
+      };
+
+      const timer = window.setTimeout(() => {
+        cleanup(handler, timer);
+        resolve([]);
+      }, timeoutMs);
+
+      window.addEventListener("message", handler);
+      window.postMessage({
+        source: "topic-assistant-extension-content-script",
+        type: "WEREAD_PAGE_CHARS_REQUEST",
+      }, window.location.origin);
+    });
+  }
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type !== "SCRAPE_YOUTUBE_VIDEOS") {
       return false;
@@ -99,7 +180,19 @@
         });
       }
 
-      const response = router.scrapePage(document, globalThis.location.href);
+      let extraContext = null;
+      if (isWeReadReaderPage(globalThis.location.href)) {
+        const bridgeLoaded = await ensureWeReadCanvasBridge();
+        const pageChars = bridgeLoaded ? await requestWeReadPageCharsFromPage() : [];
+        extraContext = { pageChars };
+        debug?.log?.("content read weread page chars", {
+          bridgeLoaded,
+          charCount: pageChars.length,
+          url: globalThis.location.href,
+        });
+      }
+
+      const response = router.scrapePage(document, globalThis.location.href, extraContext);
       debug?.log?.("content sending scrape response", {
         ok: response?.ok,
         pageType: response?.pageType || "",

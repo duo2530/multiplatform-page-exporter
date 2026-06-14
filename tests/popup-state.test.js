@@ -39,3 +39,22 @@ test("resolvePopupState returns ready state when template projection exists", ()
   assert.equal(state.columns[0].key, "title");
   assert.equal(state.rows[0].title, "Alpha");
 });
+
+test("resolvePopupState returns ready-text for text payload", () => {
+  const state = resolvePopupState({
+    scrapeResult: {
+      ok: true,
+      platform: "weread",
+      pageType: "reader",
+      mode: "text",
+      previewText: "这是预览",
+      textContent: "这是完整文本",
+    },
+    template: null,
+    projected: null,
+  });
+
+  assert.equal(state.kind, "ready-text");
+  assert.equal(state.previewText, "这是预览");
+  assert.equal(state.textContent, "这是完整文本");
+});

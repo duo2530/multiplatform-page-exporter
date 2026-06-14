@@ -97,6 +97,30 @@ body {
   color: var(--danger-text);
 }
 
+.text-preview-section {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(25, 45, 72, 0.08);
+}
+
+.text-preview-label {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.text-preview-content {
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-main);
+}
+
 .table-shell {
   height: 520px;
   overflow: auto;

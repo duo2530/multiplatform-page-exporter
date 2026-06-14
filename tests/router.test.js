@@ -8,6 +8,9 @@ const {
   detectBilibiliPageType,
 } = require("../platforms/bilibili/detectors.js");
 const {
+  detectWeReadPageType,
+} = require("../platforms/weread/detectors.js");
+const {
   createRouter,
 } = require("../core/router.js");
 
@@ -68,6 +71,21 @@ test("bilibili detector identifies only multi-page video pages", () => {
   );
 });
 
+test("weread detector identifies reader pages only", () => {
+  assert.equal(
+    detectWeReadPageType({}, "https://weread.qq.com/web/reader/abc123"),
+    "reader",
+  );
+  assert.equal(
+    detectWeReadPageType({}, "https://weread.qq.com/web/shelf"),
+    null,
+  );
+  assert.equal(
+    detectWeReadPageType({}, "https://www.youtube.com/results?search_query=test"),
+    null,
+  );
+});
+
 test("router selects scraper by platform and page type", () => {
   const calls = [];
   const router = createRouter([
@@ -109,12 +127,47 @@ test("router selects scraper by platform and page type", () => {
   assert.equal(bilibiliResult.records[0].title, "bili");
 });
 
+test("router selects weread reader scraper for wechat read pages", () => {
+  let called = false;
+  const router = createRouter([
+    {
+      platform: "weread",
+      detectPageType() {
+        return "reader";
+      },
+      scrapers: {
+        reader: {
+          scrape(_doc, context) {
+            called = true;
+            return {
+              ok: true,
+              platform: "weread",
+              pageType: "reader",
+              mode: "text",
+              currentUrl: context.currentUrl,
+              previewText: "预览文本",
+              textContent: "完整文本",
+            };
+          },
+        },
+      },
+    },
+  ]);
+
+  const result = router.scrapePage({}, "https://weread.qq.com/web/reader/mock");
+
+  assert.equal(called, true);
+  assert.equal(result.ok, true);
+  assert.equal(result.mode, "text");
+  assert.equal(result.pageType, "reader");
+});
+
 test("router returns unsupported response when no platform page matches", () => {
   const router = createRouter([]);
   const result = router.scrapePage({}, "https://example.com/");
 
   assert.deepEqual(result, {
     ok: false,
-    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页，或 B 站多 P 播放页后再试。",
+    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页，或微信读书阅读页后再试。",
   });
 });

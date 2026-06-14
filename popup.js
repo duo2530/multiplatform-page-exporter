@@ -14,6 +14,8 @@
     currentUrl: "",
     columns: [],
     rows: [],
+    textContent: "",
+    previewText: "",
   };
 
   debug?.ensureDefaultFlag?.(globalThis);
@@ -25,8 +27,11 @@
     hintText: document.getElementById("hintText"),
     settingsButton: document.getElementById("settingsButton"),
     statusText: document.getElementById("statusText"),
+    tableShell: document.getElementById("tableShell"),
     tableBody: document.getElementById("tableBody"),
     tableHeadRow: document.getElementById("tableHeadRow"),
+    textPreviewContent: document.getElementById("textPreviewContent"),
+    textPreviewSection: document.getElementById("textPreviewSection"),
   };
 
   function setStatus(text, isError) {
@@ -89,6 +94,21 @@
     }
   }
 
+  function resetToTableMode() {
+    elements.copyButton.textContent = "复制表格";
+    elements.exportButton.hidden = false;
+    elements.textPreviewSection.hidden = true;
+    elements.tableShell.hidden = false;
+    state.textContent = "";
+    state.previewText = "";
+  }
+
+  function renderTextPreview(previewText) {
+    elements.textPreviewContent.textContent = previewText || "当前页没有可预览文本。";
+    elements.textPreviewSection.hidden = false;
+    elements.tableShell.hidden = true;
+  }
+
   function getActiveTab() {
     return chrome.tabs.query({ active: true, currentWindow: true }).then((tabs) => tabs[0]);
   }
@@ -123,10 +143,11 @@
   }
 
   async function loadCurrentPageVideos() {
+    resetToTableMode();
     elements.copyButton.disabled = true;
     elements.exportButton.disabled = true;
     setStatus("正在抓取当前页面...", false);
-    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页、B 站 UP 主页投稿视频页，以及 B 站多 P 播放页。");
+    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页、B 站 UP 主页投稿视频页、B 站多 P 播放页，以及微信读书阅读页。");
     setCount(0);
     renderEmpty("正在抓取...");
 
@@ -159,24 +180,50 @@
       state.currentUrl = scrapeResult.currentUrl || "";
       state.columns = resolved.columns || [];
       state.rows = resolved.rows || [];
+      state.textContent = resolved.textContent || "";
+      state.previewText = resolved.previewText || "";
 
       if (resolved.kind === "unsupported") {
         elements.copyButton.disabled = true;
         elements.exportButton.disabled = true;
+        if (scrapeResult?.mode === "text") {
+          elements.copyButton.textContent = "复制文本";
+          elements.exportButton.hidden = true;
+          renderTextPreview("");
+        }
         setStatus("当前页面暂不支持抓取", true);
         setHint(resolved.message);
         setCount(0);
-        renderEmpty(resolved.message);
+        if (scrapeResult?.mode !== "text") {
+          renderEmpty(resolved.message);
+        }
         return;
       }
 
       if (resolved.kind === "no-template") {
+        resetToTableMode();
         elements.copyButton.disabled = true;
         elements.exportButton.disabled = true;
         setStatus("没有匹配的导出模板", true);
         setHint("当前页面已支持抓取，但没有命中的模板。请点击右上角“设置模板”进行配置。");
         setCount(scrapeResult.total || 0);
         renderEmpty(resolved.message);
+        return;
+      }
+
+      if (resolved.kind === "ready-text") {
+        elements.copyButton.textContent = "复制文本";
+        elements.exportButton.hidden = true;
+        elements.exportButton.disabled = true;
+        elements.copyButton.disabled = !state.textContent;
+        renderTextPreview(state.previewText);
+        setStatus(resolved.message, false);
+        setHint("当前仅展示前 50 字预览，点击复制会复制整页文本。");
+        setCount(1);
+        debug?.log?.("popup resolved weread text mode", {
+          previewText: state.previewText,
+          textLength: state.textContent.length,
+        });
         return;
       }
 
@@ -196,6 +243,8 @@
       state.currentUrl = "";
       state.columns = [];
       state.rows = [];
+      state.textContent = "";
+      state.previewText = "";
       elements.copyButton.disabled = true;
       elements.exportButton.disabled = true;
       setStatus("抓取失败", true);
@@ -220,6 +269,25 @@
   }
 
   async function copyCurrentRecords() {
+    if (state.textContent) {
+      try {
+        await navigator.clipboard.writeText(state.textContent);
+        debug?.log?.("popup copied weread text", {
+          previewText: state.previewText,
+          textLength: state.textContent.length,
+        });
+        setStatus("已复制当前页文本", false);
+        setHint("已复制整页文本。");
+      } catch (error) {
+        debug?.log?.("popup failed to copy weread text", {
+          message: error?.message || String(error),
+        });
+        setStatus("复制失败", true);
+        setHint(error.message || "复制失败，请重试。");
+      }
+      return;
+    }
+
     if (!state.rows.length || !state.columns.length) {
       return;
     }

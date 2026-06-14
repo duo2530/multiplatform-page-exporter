@@ -7,12 +7,12 @@
   root.PlatformRouter = factory();
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const debug = globalThis.ExtensionDebug;
-  const UNSUPPORTED_ERROR = "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页，或 B 站多 P 播放页后再试。";
+  const UNSUPPORTED_ERROR = "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页，或微信读书阅读页后再试。";
 
   function createRouter(platforms) {
     const activePlatforms = Array.isArray(platforms) ? platforms : [];
 
-    function scrapePage(doc, currentUrl) {
+    function scrapePage(doc, currentUrl, extraContext) {
       for (const platform of activePlatforms) {
         if (!platform || typeof platform.detectPageType !== "function") {
           continue;
@@ -42,6 +42,7 @@
           currentUrl,
           pageType,
           platform: platform.platform,
+          ...(extraContext || {}),
         });
         debug?.log?.("router scraper result", {
           url: currentUrl,
@@ -85,6 +86,13 @@
         scrapers: {
           "space-videos": rootObject.BilibiliSpaceVideosPage,
           "video-multi-page": rootObject.BilibiliMultiPageVideoPage,
+        },
+      },
+      {
+        platform: "weread",
+        detectPageType: rootObject.WeReadDetectors?.detectWeReadPageType,
+        scrapers: {
+          reader: rootObject.WeReadReaderPage,
         },
       },
     ]);

@@ -7,6 +7,15 @@
   root.PopupState = factory();
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   function resolvePopupState({ scrapeResult, template, projected }) {
+    if (scrapeResult?.ok && scrapeResult?.mode === "text") {
+      return {
+        kind: "ready-text",
+        message: "已识别当前页文本，可点击复制",
+        previewText: scrapeResult?.previewText || "",
+        textContent: scrapeResult?.textContent || "",
+      };
+    }
+
     if (!scrapeResult?.ok) {
       return {
         kind: "unsupported",
