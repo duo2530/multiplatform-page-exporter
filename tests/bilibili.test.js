@@ -5,12 +5,23 @@ const {
   normalizeBilibiliSpaceVideoRecords,
 } = require("../platforms/bilibili/space-videos.js");
 const {
+  normalizePublishDateText,
+} = require("../core/schema.js");
+const {
   normalizeBilibiliMultiPageVideoRecords,
 } = require("../platforms/bilibili/video-multi-page.js");
 const {
   collectBilibiliSearchResultCandidates,
   normalizeBilibiliSearchResultRecords,
 } = require("../platforms/bilibili/search-results.js");
+
+function formatDate(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
 
 test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes duplicates", () => {
   const records = normalizeBilibiliSpaceVideoRecords([
@@ -139,6 +150,8 @@ test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations 
 });
 
 test("normalizeBilibiliSearchResultRecords keeps only standard BV video cards", () => {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
   const records = normalizeBilibiliSearchResultRecords([
     {
       title: "“你本该自由又热烈地活着”|高敏感人群生存指南",
@@ -197,14 +210,14 @@ test("normalizeBilibiliSearchResultRecords keeps only standard BV video cards", 
       viewCountText: "749",
       viewCountValue: 749,
       durationText: "28:21",
-      publishDateText: "",
+      publishDateText: formatDate(yesterday),
       url: "https://www.bilibili.com/video/BV1uvJG6iEMf",
       channelUrl: "",
       viewCount: "749",
       duration: "28:21",
     },
   ]);
-  assert.equal(records[1].publishDateText, "");
+  assert.equal(records[1].publishDateText, formatDate(yesterday));
 });
 
 test("collectBilibiliSearchResultCandidates trims search date text before normalization", () => {
@@ -251,4 +264,22 @@ test("collectBilibiliSearchResultCandidates trims search date text before normal
   const candidates = collectBilibiliSearchResultCandidates(doc);
 
   assert.equal(candidates[0].publishDateText, "2022-02-22");
+});
+
+test("normalizePublishDateText resolves absolute and relative chinese date text to yyyy-mm-dd", () => {
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const dayBeforeYesterday = new Date();
+  dayBeforeYesterday.setDate(dayBeforeYesterday.getDate() - 2);
+  const threeDaysAgo = new Date();
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  const currentYear = today.getFullYear();
+
+  assert.equal(normalizePublishDateText("2022-02-22"), "2022-02-22");
+  assert.equal(normalizePublishDateText("06-11"), `${currentYear}-06-11`);
+  assert.equal(normalizePublishDateText("昨天"), formatDate(yesterday));
+  assert.equal(normalizePublishDateText("前天"), formatDate(dayBeforeYesterday));
+  assert.equal(normalizePublishDateText("3天前"), formatDate(threeDaysAgo));
+  assert.equal(normalizePublishDateText("8小时前"), formatDate(today));
 });
