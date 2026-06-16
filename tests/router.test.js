@@ -40,6 +40,14 @@ test("bilibili detector identifies uploader video page", () => {
   );
 });
 
+test("bilibili detector identifies search results page", () => {
+  assert.equal(typeof detectBilibiliPageType, "function");
+  assert.equal(
+    detectBilibiliPageType({}, "https://search.bilibili.com/all?keyword=%E9%AB%98%E6%95%8F%E6%84%9F"),
+    "search-results",
+  );
+});
+
 test("bilibili detector identifies only multi-page video pages", () => {
   const multiPageDoc = {
     querySelectorAll() {

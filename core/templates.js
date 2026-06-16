@@ -46,6 +46,12 @@
       ["*://www.bilibili.com/video/*"],
       ["title", "durationText", "contentUrl"],
     ),
+    buildTemplate(
+      "bilibili-search-results",
+      "B 站搜索结果",
+      ["*://search.bilibili.com/all*"],
+      ["title", "viewCountText", "viewCountValue", "durationText", "publishDateText", "contentUrl"],
+    ),
   ];
 
   function escapeRegExp(text) {

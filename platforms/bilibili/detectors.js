@@ -7,7 +7,7 @@
   root.BilibiliDetectors = factory(root.ExtractorUtils);
 })(typeof globalThis !== "undefined" ? globalThis : this, function (extractor) {
   const debug = globalThis.ExtensionDebug;
-  const BILIBILI_HOSTS = new Set(["space.bilibili.com", "www.bilibili.com"]);
+  const BILIBILI_HOSTS = new Set(["space.bilibili.com", "www.bilibili.com", "search.bilibili.com"]);
 
   function hasMultipleVideoPages(doc) {
     const pages = extractor?.resolveBilibiliInitialState?.(doc, globalThis)?.videoData?.pages;
@@ -22,6 +22,13 @@
       const url = new URL(urlString);
       if (!BILIBILI_HOSTS.has(url.hostname)) {
         return null;
+      }
+
+      if (url.hostname === "search.bilibili.com" && /^\/all\/?$/i.test(url.pathname)) {
+        debug?.log?.("bilibili detector matched search-results", {
+          url: urlString,
+        });
+        return "search-results";
       }
 
       if (/^\/\d+\/upload\/video\/?$/i.test(url.pathname)) {

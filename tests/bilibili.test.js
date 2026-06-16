@@ -7,6 +7,9 @@ const {
 const {
   normalizeBilibiliMultiPageVideoRecords,
 } = require("../platforms/bilibili/video-multi-page.js");
+const {
+  normalizeBilibiliSearchResultRecords,
+} = require("../platforms/bilibili/search-results.js");
 
 test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes duplicates", () => {
   const records = normalizeBilibiliSpaceVideoRecords([
@@ -132,4 +135,73 @@ test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations 
       duration: "04:23",
     },
   ]);
+});
+
+test("normalizeBilibiliSearchResultRecords keeps only standard BV video cards", () => {
+  const records = normalizeBilibiliSearchResultRecords([
+    {
+      title: "“你本该自由又热烈地活着”|高敏感人群生存指南",
+      contentUrl: "https://www.bilibili.com/video/BV13m4y1o75A/?spm_id_from=333.337.search-card.all.click",
+      viewCountText: "170.6万",
+      durationText: "14:19",
+      publishDateText: "2022-02-22",
+    },
+    {
+      title: "【高敏者专属】请给你的“高敏感”安个开关。",
+      contentUrl: "https://www.bilibili.com/video/BV1uvJG6iEMf/",
+      viewCountText: "749",
+      durationText: "28:21",
+      publishDateText: "昨天",
+    },
+    {
+      title: "高敏感家庭教育手册",
+      contentUrl: "",
+      viewCountText: "439",
+      durationText: "",
+      publishDateText: "",
+    },
+    {
+      title: "重复视频",
+      contentUrl: "https://www.bilibili.com/video/BV13m4y1o75A/",
+      viewCountText: "999",
+      durationText: "14:19",
+      publishDateText: "06-11",
+    },
+  ]);
+
+  assert.deepEqual(records, [
+    {
+      index: 1,
+      platform: "bilibili",
+      pageType: "search-results",
+      title: "“你本该自由又热烈地活着”|高敏感人群生存指南",
+      contentUrl: "https://www.bilibili.com/video/BV13m4y1o75A",
+      authorUrl: "",
+      viewCountText: "170.6万",
+      viewCountValue: 1706000,
+      durationText: "14:19",
+      publishDateText: "2022-02-22",
+      url: "https://www.bilibili.com/video/BV13m4y1o75A",
+      channelUrl: "",
+      viewCount: "170.6万",
+      duration: "14:19",
+    },
+    {
+      index: 2,
+      platform: "bilibili",
+      pageType: "search-results",
+      title: "【高敏者专属】请给你的“高敏感”安个开关。",
+      contentUrl: "https://www.bilibili.com/video/BV1uvJG6iEMf",
+      authorUrl: "",
+      viewCountText: "749",
+      viewCountValue: 749,
+      durationText: "28:21",
+      publishDateText: "",
+      url: "https://www.bilibili.com/video/BV1uvJG6iEMf",
+      channelUrl: "",
+      viewCount: "749",
+      duration: "28:21",
+    },
+  ]);
+  assert.equal(records[1].publishDateText, "");
 });

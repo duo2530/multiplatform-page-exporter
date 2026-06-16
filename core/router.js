@@ -86,6 +86,7 @@
         scrapers: {
           "space-videos": rootObject.BilibiliSpaceVideosPage,
           "video-multi-page": rootObject.BilibiliMultiPageVideoPage,
+          "search-results": rootObject.BilibiliSearchResultsPage,
         },
       },
       {

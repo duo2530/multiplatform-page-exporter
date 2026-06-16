@@ -10,7 +10,7 @@ const {
 } = require("../core/templates.js");
 
 test("templates exposes defaults for youtube and bilibili", () => {
-  assert.equal(DEFAULT_TEMPLATES.length, 4);
+  assert.equal(DEFAULT_TEMPLATES.length, 5);
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
   assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
@@ -20,6 +20,13 @@ test("templates exposes defaults for youtube and bilibili", () => {
     ),
     true,
   );
+  const searchTemplate = DEFAULT_TEMPLATES.find((template) => template.id === "bilibili-search-results");
+  assert.ok(searchTemplate);
+  assert.deepEqual(
+    searchTemplate.columns.filter((column) => column.enabled).map((column) => column.key),
+    ["title", "viewCountText", "viewCountValue", "durationText", "publishDateText", "contentUrl"],
+  );
+  assert.match(searchTemplate.urlPatterns[0], /search\.bilibili\.com\/all/);
 });
 
 test("createUrlMatcher supports wildcard matching", () => {
@@ -54,9 +61,9 @@ test("loadTemplates initializes defaults when storage is empty", async () => {
 
   const templates = await loadTemplates(storage);
 
-  assert.equal(templates.length, 4);
+  assert.equal(templates.length, 5);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].templates.length, 4);
+  assert.equal(calls[0].templates.length, 5);
 });
 
 test("saveTemplates rejects templates with no enabled columns", async () => {
