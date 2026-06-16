@@ -40,8 +40,8 @@
         .map((node) => (node.textContent || "").trim())
         .filter(Boolean);
       const publishDateText = (card.querySelector(".bili-video-card__info--date")?.textContent || "")
-        .replace(/^·\s*/, "")
-        .trim();
+        .trim()
+        .replace(/^·\s*/, "");
 
       return {
         title: card.querySelector(".bili-video-card__info--tit")?.textContent?.trim() || "",

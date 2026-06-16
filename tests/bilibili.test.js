@@ -8,6 +8,7 @@ const {
   normalizeBilibiliMultiPageVideoRecords,
 } = require("../platforms/bilibili/video-multi-page.js");
 const {
+  collectBilibiliSearchResultCandidates,
   normalizeBilibiliSearchResultRecords,
 } = require("../platforms/bilibili/search-results.js");
 
@@ -204,4 +205,50 @@ test("normalizeBilibiliSearchResultRecords keeps only standard BV video cards", 
     },
   ]);
   assert.equal(records[1].publishDateText, "");
+});
+
+test("collectBilibiliSearchResultCandidates trims search date text before normalization", () => {
+  const dateNode = { textContent: " · 2022-02-22" };
+  const titleNode = { textContent: "示例标题" };
+  const durationNode = { textContent: "14:19" };
+  const titleLink = { href: "https://www.bilibili.com/video/BV13m4y1o75A/" };
+  const statNodes = [{ textContent: "170.6万" }, { textContent: "1.4万" }];
+  const card = {
+    querySelector(selector) {
+      if (selector === ".bili-video-card__info--tit a") {
+        return titleLink;
+      }
+      if (selector === ".bili-video-card__info--tit") {
+        return titleNode;
+      }
+      if (selector === ".bili-video-card__stats__duration") {
+        return durationNode;
+      }
+      if (selector === ".bili-video-card__info--date") {
+        return dateNode;
+      }
+      return null;
+    },
+    querySelectorAll(selector) {
+      if (selector === ".bili-video-card__stats--item") {
+        return statNodes;
+      }
+      if (selector === "a") {
+        return [titleLink];
+      }
+      return [];
+    },
+  };
+  const doc = {
+    querySelectorAll(selector) {
+      if (selector === ".bili-video-card") {
+        return [card];
+      }
+      return [];
+    },
+  };
+
+  const candidates = collectBilibiliSearchResultCandidates(doc);
+
+  assert.equal(candidates[0].publishDateText, "2022-02-22");
 });
