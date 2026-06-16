@@ -29,6 +29,17 @@ test("youtube detector identifies search results and channel videos pages", () =
   );
 });
 
+test("youtube detector accepts router-style arguments", () => {
+  assert.equal(
+    detectYouTubePageType({}, "https://www.youtube.com/results?search_query=test"),
+    "search-results",
+  );
+  assert.equal(
+    detectYouTubePageType({}, "https://www.youtube.com/@RenaMalikMD/videos"),
+    "channel-videos",
+  );
+});
+
 test("bilibili detector identifies uploader video page", () => {
   assert.equal(
     detectBilibiliPageType({}, "https://space.bilibili.com/3546902345812721/upload/video"),
