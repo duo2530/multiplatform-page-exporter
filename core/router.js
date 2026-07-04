@@ -7,7 +7,7 @@
   root.PlatformRouter = factory();
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const debug = globalThis.ExtensionDebug;
-  const UNSUPPORTED_ERROR = "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页，或微信读书阅读页后再试。";
+  const UNSUPPORTED_ERROR = "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页、抖音用户主页，或微信读书阅读页后再试。";
 
   function createRouter(platforms) {
     const activePlatforms = Array.isArray(platforms) ? platforms : [];
@@ -94,6 +94,13 @@
         detectPageType: rootObject.WeReadDetectors?.detectWeReadPageType,
         scrapers: {
           reader: rootObject.WeReadReaderPage,
+        },
+      },
+      {
+        platform: "douyin",
+        detectPageType: rootObject.DouyinDetectors?.detectDouyinPageType,
+        scrapers: {
+          "user-videos": rootObject.DouyinUserVideosPage,
         },
       },
     ]);

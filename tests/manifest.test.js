@@ -1,5 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const manifest = require("../manifest.json");
 
@@ -27,4 +29,31 @@ test("manifest exposes bilibili search matches", () => {
   assert.ok(
     manifest.content_scripts.some((entry) => entry.js.includes("platforms/bilibili/search-results.js")),
   );
+});
+
+test("manifest exposes douyin user page scripts", () => {
+  assert.ok(manifest.host_permissions.includes("https://www.douyin.com/*"));
+  const contentScript = manifest.content_scripts.find((entry) =>
+    entry.matches.includes("https://www.douyin.com/*"));
+
+  assert.ok(contentScript);
+  assert.ok(contentScript.js.includes("platforms/douyin/detectors.js"));
+  assert.ok(contentScript.js.includes("platforms/douyin/user-videos.js"));
+  assert.ok(
+    contentScript.js.indexOf("platforms/douyin/detectors.js")
+      < contentScript.js.indexOf("platforms/douyin/user-videos.js"),
+  );
+  assert.ok(
+    contentScript.js.indexOf("platforms/douyin/user-videos.js")
+      < contentScript.js.indexOf("core/router.js"),
+  );
+});
+
+test("popup support hint includes douyin user pages", () => {
+  const popupSource = fs.readFileSync(
+    path.join(__dirname, "..", "popup.js"),
+    "utf8",
+  );
+
+  assert.match(popupSource, /抖音用户主页/);
 });

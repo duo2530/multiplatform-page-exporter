@@ -9,8 +9,8 @@ const {
   saveTemplates,
 } = require("../core/templates.js");
 
-test("templates exposes defaults for youtube and bilibili", () => {
-  assert.equal(DEFAULT_TEMPLATES.length, 5);
+test("templates exposes defaults for supported video platforms", () => {
+  assert.equal(DEFAULT_TEMPLATES.length, 6);
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
   assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
@@ -27,6 +27,18 @@ test("templates exposes defaults for youtube and bilibili", () => {
     ["title", "viewCountText", "viewCountValue", "durationText", "publishDateText", "contentUrl"],
   );
   assert.match(searchTemplate.urlPatterns[0], /search\.bilibili\.com\/all/);
+
+  const douyinTemplate = DEFAULT_TEMPLATES.find(
+    (template) => template.id === "douyin-user-videos",
+  );
+  assert.ok(douyinTemplate);
+  assert.deepEqual(
+    douyinTemplate.columns
+      .filter((column) => column.enabled)
+      .map((column) => column.key),
+    ["title", "contentUrl"],
+  );
+  assert.deepEqual(douyinTemplate.urlPatterns, ["*://www.douyin.com/user/*"]);
 });
 
 test("createUrlMatcher supports wildcard matching", () => {
@@ -61,9 +73,50 @@ test("loadTemplates initializes defaults when storage is empty", async () => {
 
   const templates = await loadTemplates(storage);
 
-  assert.equal(templates.length, 5);
+  assert.equal(templates.length, 6);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].templates.length, 5);
+  assert.equal(calls[0].templates.length, 6);
+});
+
+test("loadTemplates appends missing defaults without replacing saved templates", async () => {
+  const calls = [];
+  const savedTemplate = {
+    id: "youtube-search-basic",
+    name: "我的 YouTube 模板",
+    urlPatterns: ["*://www.youtube.com/results*"],
+    columns: [
+      { key: "contentUrl", enabled: true },
+      { key: "title", enabled: true },
+    ],
+  };
+  const storage = {
+    async get() {
+      return { templates: [savedTemplate] };
+    },
+    async set(value) {
+      calls.push(value);
+    },
+  };
+
+  const templates = await loadTemplates(storage);
+  const preserved = templates.find((template) => template.id === savedTemplate.id);
+  const douyinTemplate = templates.find(
+    (template) => template.id === "douyin-user-videos",
+  );
+
+  assert.equal(preserved.name, "我的 YouTube 模板");
+  assert.deepEqual(
+    preserved.columns.slice(0, 2).map((column) => column.key),
+    ["contentUrl", "title"],
+  );
+  assert.ok(douyinTemplate);
+  assert.deepEqual(
+    douyinTemplate.columns
+      .filter((column) => column.enabled)
+      .map((column) => column.key),
+    ["title", "contentUrl"],
+  );
+  assert.equal(calls.length, 1);
 });
 
 test("saveTemplates rejects templates with no enabled columns", async () => {

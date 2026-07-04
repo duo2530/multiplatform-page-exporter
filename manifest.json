@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "多平台当前页导出",
   "version": "1.0.1",
-  "description": "在 YouTube 或 B 站的受支持页面抓取当前已加载内容，并按模板导出。",
+  "description": "在 YouTube、B 站或抖音的受支持页面抓取当前已加载内容，并按模板导出。",
   "permissions": [
     "tabs",
     "storage"
@@ -13,7 +13,8 @@
     "https://space.bilibili.com/*",
     "https://www.bilibili.com/*",
     "https://search.bilibili.com/*",
-    "https://weread.qq.com/*"
+    "https://weread.qq.com/*",
+    "https://www.douyin.com/*"
   ],
   "action": {
     "default_title": "多平台当前页导出",
@@ -46,7 +47,8 @@
         "https://space.bilibili.com/*",
         "https://www.bilibili.com/*",
         "https://search.bilibili.com/*",
-        "https://weread.qq.com/*"
+        "https://weread.qq.com/*",
+        "https://www.douyin.com/*"
       ],
       "js": [
         "lib/extractor.js",
@@ -62,6 +64,8 @@
         "platforms/bilibili/search-results.js",
         "platforms/weread/detectors.js",
         "platforms/weread/reader.js",
+        "platforms/douyin/detectors.js",
+        "platforms/douyin/user-videos.js",
         "core/router.js",
         "content.js"
       ],

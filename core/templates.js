@@ -52,6 +52,12 @@
       ["*://search.bilibili.com/all*"],
       ["title", "viewCountText", "viewCountValue", "durationText", "publishDateText", "contentUrl"],
     ),
+    buildTemplate(
+      "douyin-user-videos",
+      "抖音用户主页",
+      ["*://www.douyin.com/user/*"],
+      ["title", "contentUrl"],
+    ),
   ];
 
   function escapeRegExp(text) {
@@ -124,7 +130,20 @@
       return defaults;
     }
 
-    return saved.map((template) => normalizeTemplate(template, columnKeys));
+    const normalizedSaved = saved.map((template) =>
+      normalizeTemplate(template, columnKeys),
+    );
+    const savedIds = new Set(normalizedSaved.map((template) => template.id));
+    const missingDefaults = DEFAULT_TEMPLATES
+      .filter((template) => !savedIds.has(template.id))
+      .map((template) => normalizeTemplate(template, columnKeys));
+    const templates = normalizedSaved.concat(missingDefaults);
+
+    if (missingDefaults.length > 0) {
+      await storage.set({ [STORAGE_KEY]: templates });
+    }
+
+    return templates;
   }
 
   async function saveTemplates(storage, templates) {

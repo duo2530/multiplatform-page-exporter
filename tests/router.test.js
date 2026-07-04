@@ -11,6 +11,10 @@ const {
   detectWeReadPageType,
 } = require("../platforms/weread/detectors.js");
 const {
+  detectDouyinPageType,
+} = require("../platforms/douyin/detectors.js");
+const {
+  createDefaultRouter,
   createRouter,
 } = require("../core/router.js");
 
@@ -105,6 +109,25 @@ test("weread detector identifies reader pages only", () => {
   );
 });
 
+test("douyin detector identifies user pages only", () => {
+  assert.equal(
+    detectDouyinPageType({}, "https://www.douyin.com/user/MS4wLjABAAAAexample"),
+    "user-videos",
+  );
+  assert.equal(
+    detectDouyinPageType({}, "https://www.douyin.com/"),
+    null,
+  );
+  assert.equal(
+    detectDouyinPageType({}, "https://www.douyin.com/video/7582140831805836602"),
+    null,
+  );
+  assert.equal(
+    detectDouyinPageType({}, "https://example.com/user/MS4wLjABAAAAexample"),
+    null,
+  );
+});
+
 test("router selects scraper by platform and page type", () => {
   const calls = [];
   const router = createRouter([
@@ -181,12 +204,42 @@ test("router selects weread reader scraper for wechat read pages", () => {
   assert.equal(result.pageType, "reader");
 });
 
+test("default router selects douyin user video scraper", () => {
+  const router = createDefaultRouter({
+    DouyinDetectors: {
+      detectDouyinPageType(_doc, url) {
+        return /douyin\.com\/user\//.test(url) ? "user-videos" : null;
+      },
+    },
+    DouyinUserVideosPage: {
+      scrape(_doc, context) {
+        return {
+          ok: true,
+          platform: context.platform,
+          pageType: context.pageType,
+          records: [],
+          total: 0,
+        };
+      },
+    },
+  });
+
+  const result = router.scrapePage(
+    {},
+    "https://www.douyin.com/user/MS4wLjABAAAAexample",
+  );
+
+  assert.equal(result.ok, true);
+  assert.equal(result.platform, "douyin");
+  assert.equal(result.pageType, "user-videos");
+});
+
 test("router returns unsupported response when no platform page matches", () => {
   const router = createRouter([]);
   const result = router.scrapePage({}, "https://example.com/");
 
   assert.deepEqual(result, {
     ok: false,
-    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页，或微信读书阅读页后再试。",
+    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页、抖音用户主页，或微信读书阅读页后再试。",
   });
 });

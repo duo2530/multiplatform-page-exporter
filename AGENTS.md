@@ -30,13 +30,22 @@
    - 例如：`https://www.youtube.com/@xxx/videos`
 3. B 站 UP 主页投稿视频页
    - 例如：`https://space.bilibili.com/<mid>/upload/video`
+4. B 站搜索结果页
+   - 例如：`https://search.bilibili.com/all?keyword=...`
+5. B 站多 P 播放页
+   - 例如：`https://www.bilibili.com/video/<BV号>`
+6. 抖音用户主页
+   - 例如：`https://www.douyin.com/user/<用户标识>`
+7. 微信读书阅读页
+   - 例如：`https://weread.qq.com/web/reader/<书籍标识>`
 
 明确不支持：
 
 1. YouTube watch 播放页
-2. B 站普通视频播放页 `https://www.bilibili.com/video/...`
-3. B 站合集、直播、收藏夹、搜索页
-4. 任何未在 `manifest.json` 与 detector 中显式声明的平台页面
+2. B 站普通单 P 视频播放页
+3. B 站合集、直播、收藏夹
+4. 抖音推荐流、搜索页与作品详情页
+5. 任何未在 `manifest.json` 与 detector 中显式声明的平台页面
 
 如果要扩展页面支持，必须同时改以下几层：
 
@@ -107,6 +116,13 @@
 7. `platform`
 8. `pageType`
 
+抖音用户主页第一版只导出以下两列，顺序固定：
+
+1. `title`
+   - 作品完整文案
+2. `contentUrl`
+   - 标准链接 `https://www.douyin.com/video/<作品ID>`
+
 修改原则：
 
 1. 不要随意改字段 key
@@ -154,6 +170,14 @@
 4. 去重逻辑要稳定，优先按视频唯一标识去重
 5. 平台归一化 URL 要统一
 6. 对缺字段条目要尽量跳过，不要生成脏数据
+
+抖音用户主页补充约定：
+
+1. 作品列表优先通过 `[data-e2e="user-post-list"]` 定位
+2. 作品链接通过 `a[href^="/video/"]` 定位并提取数字作品 ID
+3. 标题从作品图片 `alt` 读取完整文案，并精确移除主页作者名前缀
+4. 不要依赖抖音随机生成的 CSS class 作为主要 selector
+5. 只抓当前 DOM 已加载作品，不自动滚动或请求后台接口
 
 不要在插件里默认加入：
 
