@@ -36,6 +36,7 @@
    - 例如：`https://www.bilibili.com/video/<BV号>`
 6. 抖音用户主页
    - 例如：`https://www.douyin.com/user/<用户标识>`
+   - 支持主页当前已加载的视频与图文作品
 7. 微信读书阅读页
    - 例如：`https://weread.qq.com/web/reader/<书籍标识>`
 
@@ -121,7 +122,8 @@
 1. `title`
    - 作品完整文案
 2. `contentUrl`
-   - 标准链接 `https://www.douyin.com/video/<作品ID>`
+   - 视频标准链接 `https://www.douyin.com/video/<作品ID>`
+   - 图文标准链接 `https://www.douyin.com/note/<作品ID>`
 
 修改原则：
 
@@ -174,10 +176,11 @@
 抖音用户主页补充约定：
 
 1. 作品列表优先通过 `[data-e2e="user-post-list"]` 定位
-2. 作品链接通过 `a[href^="/video/"]` 定位并提取数字作品 ID
+2. 作品链接从列表内的 `a[href]` 提取，只接受 `/video/<作品ID>` 与 `/note/<作品ID>`
 3. 标题从作品图片 `alt` 读取完整文案，并精确移除主页作者名前缀
-4. 不要依赖抖音随机生成的 CSS class 作为主要 selector
-5. 只抓当前 DOM 已加载作品，不自动滚动或请求后台接口
+4. 视频与图文混合导出时保持页面原始顺序
+5. 不要依赖抖音随机生成的 CSS class 作为主要 selector
+6. 只抓当前 DOM 已加载作品，不自动滚动或请求后台接口
 
 不要在插件里默认加入：
 

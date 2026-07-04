@@ -4,9 +4,9 @@ const assert = require("node:assert/strict");
 const {
   collectDouyinUserVideoCandidates,
   getDouyinAuthorName,
+  normalizeDouyinContentUrl,
   normalizeDouyinTitle,
   normalizeDouyinUserVideoRecords,
-  normalizeDouyinVideoUrl,
 } = require("../platforms/douyin/user-videos.js");
 
 test("getDouyinAuthorName reads the first visible user info line", () => {
@@ -26,12 +26,16 @@ test("getDouyinAuthorName reads the first visible user info line", () => {
   );
 });
 
-test("normalizeDouyinVideoUrl builds canonical links from numeric video ids", () => {
+test("normalizeDouyinContentUrl builds canonical video and note links", () => {
   assert.equal(
-    normalizeDouyinVideoUrl("/video/7582140831805836602?previous_page=app_code_link"),
+    normalizeDouyinContentUrl("/video/7582140831805836602?previous_page=app_code_link"),
     "https://www.douyin.com/video/7582140831805836602",
   );
-  assert.equal(normalizeDouyinVideoUrl("/video/not-an-id"), null);
+  assert.equal(
+    normalizeDouyinContentUrl("//www.douyin.com/note/7584620671302749489?from=profile"),
+    "https://www.douyin.com/note/7584620671302749489",
+  );
+  assert.equal(normalizeDouyinContentUrl("/video/not-an-id"), null);
 });
 
 test("normalizeDouyinTitle removes the exact author prefix and keeps full copy", () => {
@@ -63,11 +67,19 @@ test("normalizeDouyinUserVideoRecords keeps order and filters duplicates and inv
     },
     {
       altText: "微速云科技：非法链接",
-      contentUrl: "/note/7550228350112402745",
+      contentUrl: "/photo/7550228350112402745",
     },
     {
       altText: "微速云科技：第二条文案",
       contentUrl: "https://www.douyin.com/video/7543572396072111419?source=profile",
+    },
+    {
+      altText: "微速云科技：第一条图文",
+      contentUrl: "//www.douyin.com/note/7584620671302749489",
+    },
+    {
+      altText: "微速云科技：与视频数字 ID 相同的图文",
+      contentUrl: "/note/7582140831805836602",
     },
   ], "微速云科技");
 
@@ -104,36 +116,81 @@ test("normalizeDouyinUserVideoRecords keeps order and filters duplicates and inv
       viewCount: "",
       duration: "",
     },
+    {
+      index: 3,
+      platform: "douyin",
+      pageType: "user-videos",
+      title: "第一条图文",
+      contentUrl: "https://www.douyin.com/note/7584620671302749489",
+      authorUrl: "",
+      viewCountText: "",
+      viewCountValue: 0,
+      durationText: "",
+      publishDateText: "",
+      url: "https://www.douyin.com/note/7584620671302749489",
+      channelUrl: "",
+      viewCount: "",
+      duration: "",
+    },
+    {
+      index: 4,
+      platform: "douyin",
+      pageType: "user-videos",
+      title: "与视频数字 ID 相同的图文",
+      contentUrl: "https://www.douyin.com/note/7582140831805836602",
+      authorUrl: "",
+      viewCountText: "",
+      viewCountValue: 0,
+      durationText: "",
+      publishDateText: "",
+      url: "https://www.douyin.com/note/7582140831805836602",
+      channelUrl: "",
+      viewCount: "",
+      duration: "",
+    },
   ]);
 });
 
-test("collectDouyinUserVideoCandidates reads only current user post list links", () => {
-  const image = {
-    getAttribute(name) {
-      return name === "alt" ? "微速云科技：完整作品文案" : "";
-    },
-  };
-  const link = {
-    getAttribute(name) {
-      return name === "href" ? "/video/7582140831805836602" : "";
-    },
-    querySelector(selector) {
-      return selector === "img" ? image : null;
-    },
-  };
+test("collectDouyinUserVideoCandidates reads video and note links in page order", () => {
+  function createLink(href, altText) {
+    return {
+      getAttribute(name) {
+        return name === "href" ? href : "";
+      },
+      querySelector(selector) {
+        if (selector !== "img") {
+          return null;
+        }
+        return {
+          getAttribute(name) {
+            return name === "alt" ? altText : "";
+          },
+        };
+      },
+    };
+  }
+  const links = [
+    createLink("//www.douyin.com/note/7584620671302749489", "微速云科技：图文文案"),
+    createLink("/video/7582140831805836602", "微速云科技：视频文案"),
+    createLink("/user/not-a-work", "不是作品"),
+  ];
   const doc = {
     querySelectorAll(selector) {
       assert.equal(
         selector,
-        '[data-e2e="user-post-list"] a[href^="/video/"]',
+        '[data-e2e="user-post-list"] a[href]',
       );
-      return [link];
+      return links;
     },
   };
 
   assert.deepEqual(collectDouyinUserVideoCandidates(doc), [
     {
-      altText: "微速云科技：完整作品文案",
+      altText: "微速云科技：图文文案",
+      contentUrl: "//www.douyin.com/note/7584620671302749489",
+    },
+    {
+      altText: "微速云科技：视频文案",
       contentUrl: "/video/7582140831805836602",
     },
   ]);

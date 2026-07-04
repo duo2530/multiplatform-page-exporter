@@ -6,17 +6,17 @@
 
   root.DouyinUserVideosPage = factory(root.ExportSchema);
 })(typeof globalThis !== "undefined" ? globalThis : this, function (schema) {
-  const VIDEO_PATH_PATTERN = /^\/video\/(\d+)\/?$/;
+  const CONTENT_PATH_PATTERN = /^\/(video|note)\/(\d+)\/?$/;
 
-  function normalizeDouyinVideoUrl(urlString) {
+  function normalizeDouyinContentUrl(urlString) {
     try {
       const url = new URL(urlString, "https://www.douyin.com");
       if (url.hostname !== "www.douyin.com") {
         return null;
       }
 
-      const match = url.pathname.match(VIDEO_PATH_PATTERN);
-      return match ? `https://www.douyin.com/video/${match[1]}` : null;
+      const match = url.pathname.match(CONTENT_PATH_PATTERN);
+      return match ? `https://www.douyin.com/${match[1]}/${match[2]}` : null;
     } catch (_error) {
       return null;
     }
@@ -41,13 +41,15 @@
 
   function collectDouyinUserVideoCandidates(doc) {
     const links = Array.from(
-      doc.querySelectorAll('[data-e2e="user-post-list"] a[href^="/video/"]'),
+      doc.querySelectorAll('[data-e2e="user-post-list"] a[href]'),
     );
 
-    return links.map((link) => ({
-      altText: link.querySelector("img")?.getAttribute("alt") || "",
-      contentUrl: link.getAttribute("href") || "",
-    }));
+    return links
+      .map((link) => ({
+        altText: link.querySelector("img")?.getAttribute("alt") || "",
+        contentUrl: link.getAttribute("href") || "",
+      }))
+      .filter((candidate) => Boolean(normalizeDouyinContentUrl(candidate.contentUrl)));
   }
 
   function normalizeDouyinUserVideoRecords(rawRecords, authorName) {
@@ -55,17 +57,18 @@
     const seenIds = new Set();
 
     for (const rawRecord of rawRecords || []) {
-      const contentUrl = normalizeDouyinVideoUrl(rawRecord?.contentUrl);
+      const contentUrl = normalizeDouyinContentUrl(rawRecord?.contentUrl);
       const title = normalizeDouyinTitle(rawRecord?.altText, authorName);
-      const videoId = contentUrl
-        ? new URL(contentUrl).pathname.match(VIDEO_PATH_PATTERN)?.[1] || ""
-        : "";
+      const contentMatch = contentUrl
+        ? new URL(contentUrl).pathname.match(CONTENT_PATH_PATTERN)
+        : null;
+      const contentKey = contentMatch ? `${contentMatch[1]}:${contentMatch[2]}` : "";
 
-      if (!contentUrl || !title || !videoId || seenIds.has(videoId)) {
+      if (!contentUrl || !title || !contentKey || seenIds.has(contentKey)) {
         continue;
       }
 
-      seenIds.add(videoId);
+      seenIds.add(contentKey);
       records.push(schema.normalizeRecord({
         index: records.length + 1,
         platform: "douyin",
@@ -109,9 +112,9 @@
   return {
     collectDouyinUserVideoCandidates,
     getDouyinAuthorName,
+    normalizeDouyinContentUrl,
     normalizeDouyinTitle,
     normalizeDouyinUserVideoRecords,
-    normalizeDouyinVideoUrl,
     scrape,
   };
 });
