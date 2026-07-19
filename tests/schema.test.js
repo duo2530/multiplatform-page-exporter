@@ -23,6 +23,13 @@ test("normalizeRecord keeps like counts and author name separate from views", ()
   assert.equal(record.viewCountValue, 0);
 });
 
+test("normalizeRecord keeps supported content types", () => {
+  assert.equal(normalizeRecord({ contentType: "视频" }).contentType, "视频");
+  assert.equal(normalizeRecord({ contentType: "图文" }).contentType, "图文");
+  assert.equal(normalizeRecord({ contentType: "直播" }).contentType, "");
+  assert.equal(normalizeRecord({}).contentType, "");
+});
+
 test("normalizePublishDateText supports Chinese week and month-day text", () => {
   const RealDate = Date;
   global.Date = class extends RealDate {

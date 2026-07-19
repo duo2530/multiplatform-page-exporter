@@ -79,6 +79,7 @@
       ],
       [
         "title",
+        "contentType",
         "likeCountText",
         "likeCountValue",
         "authorName",

@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const {
+  buildDouyinSearchContentUrl,
   buildDouyinSearchVideoUrl,
   collectDouyinSearchResultCandidates,
   extractDouyinSearchVideoId,
@@ -37,6 +38,7 @@ test("parseDouyinSearchCardText separates stable card fields", () => {
       "· 5月7日",
     ].join("\n")),
     {
+      contentType: "视频",
       durationText: "06:20",
       likeCountText: "7.2万",
       title: "第一行标题\n第二行完整文案 #Codex",
@@ -57,11 +59,86 @@ test("parseDouyinSearchCardText accepts a full Chinese publish date", () => {
       "· 2025年2月13日",
     ].join("\n")),
     {
+      contentType: "视频",
       durationText: "02:28",
       likeCountText: "55",
       title: "你属于那种程序员 #程序员",
       authorName: "码农小博士",
       publishDateText: "2025年2月13日",
+    },
+  );
+});
+
+test("parseDouyinSearchCardText identifies video and note cards", () => {
+  assert.equal(
+    parseDouyinSearchCardText(
+      "00:31\n109\n视频标题\n@作者\n· 2023年12月25日",
+    ).contentType,
+    "视频",
+  );
+  assert.deepEqual(
+    parseDouyinSearchCardText(
+      "图文\n4953\n图文标题\n@程序员泡泡\n· 2024年9月9日",
+    ),
+    {
+      contentType: "图文",
+      durationText: "",
+      likeCountText: "4953",
+      title: "图文标题",
+      authorName: "程序员泡泡",
+      publishDateText: "2024年9月9日",
+    },
+  );
+});
+
+test("buildDouyinSearchContentUrl creates video and note links", () => {
+  assert.equal(
+    buildDouyinSearchContentUrl("1", "视频"),
+    "https://www.douyin.com/video/1",
+  );
+  assert.equal(
+    buildDouyinSearchContentUrl("2", "图文"),
+    "https://www.douyin.com/note/2",
+  );
+  assert.equal(buildDouyinSearchContentUrl("2", "直播"), null);
+});
+
+test("normalizeDouyinSearchResultRecords keeps mixed content in page order", () => {
+  const records = normalizeDouyinSearchResultRecords([
+    {
+      contentId: "1",
+      contentType: "视频",
+      durationText: "00:31",
+      title: "视频",
+      likeCountText: "109",
+    },
+    {
+      contentId: "2",
+      contentType: "图文",
+      durationText: "",
+      title: "图文",
+      likeCountText: "4953",
+    },
+  ]);
+
+  assert.deepEqual(records.map((item) => item.contentType), ["视频", "图文"]);
+  assert.deepEqual(records.map((item) => item.contentUrl), [
+    "https://www.douyin.com/video/1",
+    "https://www.douyin.com/note/2",
+  ]);
+  assert.equal(records[1].durationText, "");
+});
+
+test("parseDouyinSearchCardText keeps a typed item when optional metadata is missing", () => {
+  assert.deepEqual(
+    parseDouyinSearchCardText("图文\n只有标题"),
+    {
+      contentType: "图文",
+      durationText: "",
+      likeCountText: "",
+      title: "只有标题",
+      authorName: "",
+      publishDateText: "",
     },
   );
 });
@@ -132,7 +209,8 @@ test("collectDouyinSearchResultCandidates skips AI cards and keeps page order", 
 
   assert.deepEqual(collectDouyinSearchResultCandidates(doc), [
     {
-      videoId: "7661167298228538687",
+      contentId: "7661167298228538687",
+      contentType: "视频",
       durationText: "08:45",
       likeCountText: "1654",
       title: "第一条视频",

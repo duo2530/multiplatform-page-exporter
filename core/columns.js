@@ -8,6 +8,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const COLUMN_DEFINITIONS = [
     { key: "title", label: "标题" },
+    { key: "contentType", label: "作品类型" },
     { key: "viewCountText", label: "播放量" },
     { key: "viewCountValue", label: "播放量数值" },
     { key: "likeCountText", label: "点赞量" },

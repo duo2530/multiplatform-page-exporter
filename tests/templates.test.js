@@ -50,6 +50,7 @@ test("templates exposes defaults for supported video platforms", () => {
       .map((column) => column.key),
     [
       "title",
+      "contentType",
       "likeCountText",
       "likeCountValue",
       "authorName",

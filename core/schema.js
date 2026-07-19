@@ -85,6 +85,9 @@
     const platform = record?.platform || "";
     const pageType = record?.pageType || "";
     const title = record?.title || "";
+    const contentType = ["视频", "图文"].includes(record?.contentType)
+      ? record.contentType
+      : "";
     const contentUrl = record?.contentUrl || record?.url || "";
     const authorUrl = record?.authorUrl || record?.channelUrl || "";
     const viewCountText = record?.viewCountText || record?.viewCount || "";
@@ -100,6 +103,7 @@
       platform,
       pageType,
       title,
+      contentType,
       contentUrl,
       authorUrl,
       viewCountText,
