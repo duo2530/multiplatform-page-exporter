@@ -160,7 +160,7 @@
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (message?.type !== "SCRAPE_YOUTUBE_VIDEOS") {
+    if (message?.type !== "SCRAPE_CURRENT_PAGE") {
       return false;
     }
 
@@ -170,7 +170,7 @@
         url: globalThis.location.href,
       });
 
-      if (isBilibiliVideoPage(globalThis.location.href)) {
+      if (message.scraperId === "bilibili-video-multi-page") {
         const bridgedState = await requestBilibiliInitialStateFromPage();
         cacheBilibiliInitialState(bridgedState);
         debug?.log?.("content cached bilibili initial state from page bridge", {
@@ -181,7 +181,7 @@
       }
 
       let extraContext = null;
-      if (isWeReadReaderPage(globalThis.location.href)) {
+      if (message.scraperId === "weread-reader") {
         const bridgeLoaded = await ensureWeReadCanvasBridge();
         const pageChars = bridgeLoaded ? await requestWeReadPageCharsFromPage() : [];
         extraContext = { pageChars };
@@ -192,7 +192,11 @@
         });
       }
 
-      const response = router.scrapePage(document, globalThis.location.href, extraContext);
+      const response = router.scrapePage(document, globalThis.location.href, {
+        ...(extraContext || {}),
+        scraperId: message.scraperId,
+        templateName: message.templateName,
+      });
       debug?.log?.("content sending scrape response", {
         ok: response?.ok,
         pageType: response?.pageType || "",

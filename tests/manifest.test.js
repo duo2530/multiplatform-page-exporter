@@ -54,14 +54,14 @@ test("manifest exposes douyin user and search page scripts", () => {
   );
 });
 
-test("popup support hint includes douyin user and search pages", () => {
+test("popup support hint explains template driven matching", () => {
   const popupSource = fs.readFileSync(
     path.join(__dirname, "..", "popup.js"),
     "utf8",
   );
 
-  assert.match(popupSource, /抖音用户主页/);
-  assert.match(popupSource, /抖音搜索结果页/);
+  assert.match(popupSource, /模板 URL 规则/);
+  assert.match(popupSource, /抓取类型/);
 });
 
 test("scraper catalog loads before template and router consumers", () => {
@@ -89,5 +89,21 @@ test("scraper catalog loads before template and router consumers", () => {
   assert.ok(
     contentScript.indexOf("core/scrapers.js")
       < contentScript.indexOf("core/router.js"),
+  );
+});
+
+test("popup flow loads after templates and before popup entry", () => {
+  const popupHtml = fs.readFileSync(
+    path.join(__dirname, "..", "popup.html"),
+    "utf8",
+  );
+  assert.match(popupHtml, /src="core\/popup-flow\.js"/);
+  assert.ok(
+    popupHtml.indexOf('src="core/templates.js"')
+      < popupHtml.indexOf('src="core/popup-flow.js"'),
+  );
+  assert.ok(
+    popupHtml.indexOf('src="core/popup-flow.js"')
+      < popupHtml.indexOf('src="popup.js"'),
   );
 });

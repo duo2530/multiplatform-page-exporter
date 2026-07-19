@@ -16,6 +16,13 @@
       };
     }
 
+    if (!scrapeResult?.ok && template) {
+      return {
+        kind: "matched-empty",
+        message: `已匹配“${template.name || "未命名模板"}”模板，但当前页面没有识别到可导出的内容。请等待页面加载完成或向下滚动后重试。`,
+      };
+    }
+
     if (!scrapeResult?.ok) {
       return {
         kind: "unsupported",

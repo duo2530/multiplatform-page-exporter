@@ -58,3 +58,20 @@ test("resolvePopupState returns ready-text for text payload", () => {
   assert.equal(state.previewText, "这是预览");
   assert.equal(state.textContent, "这是完整文本");
 });
+
+test("resolvePopupState distinguishes a matched template with no content", () => {
+  const state = resolvePopupState({
+    scrapeResult: {
+      ok: false,
+      error: "没有有效记录",
+    },
+    template: {
+      id: "douyin-search-results",
+      name: "抖音搜索结果",
+    },
+  });
+
+  assert.equal(state.kind, "matched-empty");
+  assert.match(state.message, /已匹配“抖音搜索结果”模板/);
+  assert.match(state.message, /没有识别到可导出的内容/);
+});

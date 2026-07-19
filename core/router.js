@@ -1,67 +1,62 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require("./scrapers.js"));
     return;
   }
 
-  root.PlatformRouter = factory();
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  const debug = globalThis.ExtensionDebug;
-  const UNSUPPORTED_ERROR = "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页、抖音用户主页、抖音搜索结果页，或微信读书阅读页后再试。";
+  root.PlatformRouter = factory(root.ScraperCatalog);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (scraperCatalog) {
+  const debug = typeof globalThis !== "undefined"
+    ? globalThis.ExtensionDebug
+    : null;
+  const UNSUPPORTED_ERROR = "没有指定有效的抓取类型。";
 
-  function createRouter(platforms) {
-    const activePlatforms = Array.isArray(platforms) ? platforms : [];
+  function createRouter(registrations) {
+    const activeRegistrations = registrations || {};
 
     function scrapePage(doc, currentUrl, extraContext) {
-      for (const platform of activePlatforms) {
-        if (!platform || typeof platform.detectPageType !== "function") {
-          continue;
-        }
-
-        const pageType = platform.detectPageType(doc, currentUrl);
-        debug?.log?.("router detectPageType result", {
-          url: currentUrl,
-          platform: platform.platform,
-          pageType: pageType || "",
-        });
-        if (!pageType) {
-          continue;
-        }
-
-        const scraper = platform.scrapers?.[pageType];
-        if (!scraper || typeof scraper.scrape !== "function") {
-          debug?.log?.("router missing scraper for pageType", {
-            url: currentUrl,
-            platform: platform.platform,
-            pageType,
-          });
-          break;
-        }
-
-        const result = scraper.scrape(doc, {
-          currentUrl,
-          pageType,
-          platform: platform.platform,
-          ...(extraContext || {}),
-        });
-        debug?.log?.("router scraper result", {
-          url: currentUrl,
-          platform: platform.platform,
-          pageType,
-          ok: result?.ok,
-          total: result?.total || 0,
-          error: result?.error || "",
-        });
-        return result;
+      const scraperId = extraContext?.scraperId || "";
+      const definition = scraperCatalog.getScraperDefinition(scraperId);
+      if (!definition) {
+        return {
+          ok: false,
+          error: UNSUPPORTED_ERROR,
+        };
       }
 
-      debug?.log?.("router unsupported page", {
-        url: currentUrl,
-      });
-      return {
-        ok: false,
-        error: UNSUPPORTED_ERROR,
+      if (!scraperCatalog.isUrlAllowedForScraper(scraperId, currentUrl)) {
+        return {
+          ok: false,
+          error: `抓取类型“${definition.label}”不能在当前域名运行。`,
+        };
+      }
+
+      const registration = activeRegistrations[scraperId];
+      if (!registration?.scraper || typeof registration.scraper.scrape !== "function") {
+        return {
+          ok: false,
+          error: `抓取类型“${definition.label}”尚未加载。`,
+        };
+      }
+
+      const context = {
+        ...(extraContext || {}),
+        currentUrl,
+        scraperId,
+        platform: registration.platform,
+        pageType: registration.pageType,
       };
+      const result = registration.scraper.scrape(doc, context);
+      debug?.log?.("router scraper result", {
+        url: currentUrl,
+        scraperId,
+        platform: registration.platform,
+        pageType: registration.pageType,
+        ok: result?.ok,
+        total: result?.total || 0,
+        error: result?.error || "",
+      });
+      return result;
     }
 
     return {
@@ -71,40 +66,48 @@
 
   function createDefaultRouter(globals) {
     const rootObject = globals || globalThis;
-    return createRouter([
-      {
+    return createRouter({
+      "youtube-search-results": {
         platform: "youtube",
-        detectPageType: rootObject.YouTubeDetectors?.detectYouTubePageType,
-        scrapers: {
-          "search-results": rootObject.YouTubeSearchResultsPage,
-          "channel-videos": rootObject.YouTubeChannelVideosPage,
-        },
+        pageType: "search-results",
+        scraper: rootObject.YouTubeSearchResultsPage,
       },
-      {
+      "youtube-channel-videos": {
+        platform: "youtube",
+        pageType: "channel-videos",
+        scraper: rootObject.YouTubeChannelVideosPage,
+      },
+      "bilibili-space-videos": {
         platform: "bilibili",
-        detectPageType: rootObject.BilibiliDetectors?.detectBilibiliPageType,
-        scrapers: {
-          "space-videos": rootObject.BilibiliSpaceVideosPage,
-          "video-multi-page": rootObject.BilibiliMultiPageVideoPage,
-          "search-results": rootObject.BilibiliSearchResultsPage,
-        },
+        pageType: "space-videos",
+        scraper: rootObject.BilibiliSpaceVideosPage,
       },
-      {
+      "bilibili-video-multi-page": {
+        platform: "bilibili",
+        pageType: "video-multi-page",
+        scraper: rootObject.BilibiliMultiPageVideoPage,
+      },
+      "bilibili-search-results": {
+        platform: "bilibili",
+        pageType: "search-results",
+        scraper: rootObject.BilibiliSearchResultsPage,
+      },
+      "weread-reader": {
         platform: "weread",
-        detectPageType: rootObject.WeReadDetectors?.detectWeReadPageType,
-        scrapers: {
-          reader: rootObject.WeReadReaderPage,
-        },
+        pageType: "reader",
+        scraper: rootObject.WeReadReaderPage,
       },
-      {
+      "douyin-user-videos": {
         platform: "douyin",
-        detectPageType: rootObject.DouyinDetectors?.detectDouyinPageType,
-        scrapers: {
-          "user-videos": rootObject.DouyinUserVideosPage,
-          "search-results": rootObject.DouyinSearchResultsPage,
-        },
+        pageType: "user-videos",
+        scraper: rootObject.DouyinUserVideosPage,
       },
-    ]);
+      "douyin-search-results": {
+        platform: "douyin",
+        pageType: "search-results",
+        scraper: rootObject.DouyinSearchResultsPage,
+      },
+    });
   }
 
   return {

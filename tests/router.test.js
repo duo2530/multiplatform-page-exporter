@@ -139,40 +139,40 @@ test("douyin detector identifies user and search result pages only", () => {
   );
 });
 
-test("router selects scraper by platform and page type", () => {
+test("router selects scraper by explicit scraper id", () => {
   const calls = [];
-  const router = createRouter([
-    {
+  const router = createRouter({
+    "youtube-search-results": {
       platform: "youtube",
-      detectPageType(_doc, url) {
-        return /youtube/.test(url) ? "search-results" : null;
-      },
-      scrapers: {
-        "search-results": {
-          scrape(_doc, context) {
-            calls.push(context);
-            return { ok: true, records: [], total: 0 };
-          },
+      pageType: "search-results",
+      scraper: {
+        scrape(_doc, context) {
+          calls.push(context);
+          return { ok: true, records: [], total: 0 };
         },
       },
     },
-    {
+    "bilibili-space-videos": {
       platform: "bilibili",
-      detectPageType(_doc, url) {
-        return /bilibili/.test(url) ? "space-videos" : null;
-      },
-      scrapers: {
-        "space-videos": {
-          scrape() {
-            return { ok: true, records: [{ title: "bili" }], total: 1 };
-          },
+      pageType: "space-videos",
+      scraper: {
+        scrape() {
+          return { ok: true, records: [{ title: "bili" }], total: 1 };
         },
       },
     },
-  ]);
+  });
 
-  const youtubeResult = router.scrapePage({}, "https://www.youtube.com/results?search_query=test");
-  const bilibiliResult = router.scrapePage({}, "https://space.bilibili.com/3546902345812721/upload/video");
+  const youtubeResult = router.scrapePage(
+    {},
+    "https://www.youtube.com/results?search_query=test",
+    { scraperId: "youtube-search-results" },
+  );
+  const bilibiliResult = router.scrapePage(
+    {},
+    "https://space.bilibili.com/3546902345812721/upload/video",
+    { scraperId: "bilibili-space-videos" },
+  );
 
   assert.equal(youtubeResult.ok, true);
   assert.equal(calls[0].platform, "youtube");
@@ -180,34 +180,34 @@ test("router selects scraper by platform and page type", () => {
   assert.equal(bilibiliResult.records[0].title, "bili");
 });
 
-test("router selects weread reader scraper for wechat read pages", () => {
+test("router selects weread reader scraper by explicit id", () => {
   let called = false;
-  const router = createRouter([
-    {
+  const router = createRouter({
+    "weread-reader": {
       platform: "weread",
-      detectPageType() {
-        return "reader";
-      },
-      scrapers: {
-        reader: {
-          scrape(_doc, context) {
-            called = true;
-            return {
-              ok: true,
-              platform: "weread",
-              pageType: "reader",
-              mode: "text",
-              currentUrl: context.currentUrl,
-              previewText: "预览文本",
-              textContent: "完整文本",
-            };
-          },
+      pageType: "reader",
+      scraper: {
+        scrape(_doc, context) {
+          called = true;
+          return {
+            ok: true,
+            platform: context.platform,
+            pageType: context.pageType,
+            mode: "text",
+            currentUrl: context.currentUrl,
+            previewText: "预览文本",
+            textContent: "完整文本",
+          };
         },
       },
     },
-  ]);
+  });
 
-  const result = router.scrapePage({}, "https://weread.qq.com/web/reader/mock");
+  const result = router.scrapePage(
+    {},
+    "https://weread.qq.com/web/reader/mock",
+    { scraperId: "weread-reader" },
+  );
 
   assert.equal(called, true);
   assert.equal(result.ok, true);
@@ -217,11 +217,6 @@ test("router selects weread reader scraper for wechat read pages", () => {
 
 test("default router selects douyin user video scraper", () => {
   const router = createDefaultRouter({
-    DouyinDetectors: {
-      detectDouyinPageType(_doc, url) {
-        return /douyin\.com\/user\//.test(url) ? "user-videos" : null;
-      },
-    },
     DouyinUserVideosPage: {
       scrape(_doc, context) {
         return {
@@ -238,6 +233,7 @@ test("default router selects douyin user video scraper", () => {
   const result = router.scrapePage(
     {},
     "https://www.douyin.com/user/MS4wLjABAAAAexample",
+    { scraperId: "douyin-user-videos" },
   );
 
   assert.equal(result.ok, true);
@@ -247,11 +243,6 @@ test("default router selects douyin user video scraper", () => {
 
 test("default router selects douyin search results scraper", () => {
   const router = createDefaultRouter({
-    DouyinDetectors: {
-      detectDouyinPageType(_doc, url) {
-        return url.includes("/root/search/") ? "search-results" : null;
-      },
-    },
     DouyinSearchResultsPage: {
       scrape(_doc, context) {
         return {
@@ -268,18 +259,62 @@ test("default router selects douyin search results scraper", () => {
   const result = router.scrapePage(
     {},
     "https://www.douyin.com/root/search/codex?type=general",
+    { scraperId: "douyin-search-results" },
   );
   assert.equal(result.ok, true);
   assert.equal(result.platform, "douyin");
   assert.equal(result.pageType, "search-results");
 });
 
-test("router returns unsupported response when no platform page matches", () => {
-  const router = createRouter([]);
+test("router returns an error when scraper id is missing", () => {
+  const router = createRouter({});
   const result = router.scrapePage({}, "https://example.com/");
 
   assert.deepEqual(result, {
     ok: false,
-    error: "当前页面暂不支持。请打开 YouTube 搜索结果页、YouTube 频道 /videos 页面、B 站 UP 主页投稿视频页、B 站多 P 播放页、抖音用户主页、抖音搜索结果页，或微信读书阅读页后再试。",
+    error: "没有指定有效的抓取类型。",
   });
+});
+
+test("router selects scraper by explicit scraperId on a custom path", () => {
+  const router = createDefaultRouter({
+    DouyinSearchResultsPage: {
+      scrape(_doc, context) {
+        return {
+          ok: true,
+          platform: context.platform,
+          pageType: context.pageType,
+          records: [],
+          total: 0,
+        };
+      },
+    },
+  });
+
+  const result = router.scrapePage(
+    {},
+    "https://www.douyin.com/custom/search/程序员",
+    { scraperId: "douyin-search-results" },
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.platform, "douyin");
+  assert.equal(result.pageType, "search-results");
+});
+
+test("router rejects scraper on a foreign host", () => {
+  const router = createDefaultRouter({
+    DouyinSearchResultsPage: {
+      scrape() {
+        return { ok: true };
+      },
+    },
+  });
+
+  const result = router.scrapePage(
+    {},
+    "https://example.com/search/程序员",
+    { scraperId: "douyin-search-results" },
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.error, /不能在当前域名运行/);
 });

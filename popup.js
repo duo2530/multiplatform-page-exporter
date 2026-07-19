@@ -3,6 +3,7 @@
   const debug = globalThis.ExtensionDebug;
   const csvUtils = globalThis.CsvUtils;
   const exportSchema = globalThis.ExportSchema;
+  const popupFlow = globalThis.PopupFlow;
   const templateUtils = globalThis.ExportTemplates;
   const projectionUtils = globalThis.ExportProjection;
   const popupState = globalThis.PopupState;
@@ -113,8 +114,7 @@
     return chrome.tabs.query({ active: true, currentWindow: true }).then((tabs) => tabs[0]);
   }
 
-  async function requestVideosFromPage() {
-    const activeTab = await getActiveTab();
+  async function requestCurrentPage(activeTab, message) {
     if (!activeTab?.id) {
       throw new Error("没有找到当前标签页。");
     }
@@ -123,10 +123,9 @@
       tabId: activeTab.id,
       url: activeTab.url || "",
       title: activeTab.title || "",
+      scraperId: message.scraperId || "",
     });
-    const response = await chrome.tabs.sendMessage(activeTab.id, {
-      type: "SCRAPE_YOUTUBE_VIDEOS",
-    });
+    const response = await chrome.tabs.sendMessage(activeTab.id, message);
 
     if (!response) {
       throw new Error("插件没有收到页面响应。请确认当前标签页已打开受支持的平台页面。");
@@ -147,16 +146,29 @@
     elements.copyButton.disabled = true;
     elements.exportButton.disabled = true;
     setStatus("正在抓取当前页面...", false);
-    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页、B 站 UP 主页投稿视频页、B 站多 P 播放页、抖音用户主页、抖音搜索结果页，以及微信读书阅读页。");
+    setHint("正在根据模板 URL 规则匹配抓取类型。");
     setCount(0);
     renderEmpty("正在抓取...");
 
     try {
-      const scrapeResult = await requestVideosFromPage();
+      const activeTab = await getActiveTab();
+      if (!activeTab?.id) {
+        throw new Error("没有找到当前标签页。");
+      }
       const templates = await templateUtils.loadTemplates(chrome.storage.local);
-      const template = scrapeResult.ok
-        ? templateUtils.matchTemplateByUrl(templates, scrapeResult.currentUrl || "")
-        : null;
+      const prepared = popupFlow.prepareScrapeRequest(
+        templates,
+        activeTab.url || "",
+      );
+      if (!prepared.ok) {
+        setStatus("没有匹配的抓取模板", true);
+        setHint(prepared.error);
+        renderEmpty(prepared.error);
+        return;
+      }
+
+      const template = prepared.template;
+      const scrapeResult = await requestCurrentPage(activeTab, prepared.message);
       const projected = template
         ? projectionUtils.projectRecordsForTemplate(scrapeResult.records || [], template)
         : { columns: [], rows: [] };
@@ -183,7 +195,7 @@
       state.textContent = resolved.textContent || "";
       state.previewText = resolved.previewText || "";
 
-      if (resolved.kind === "unsupported") {
+      if (resolved.kind === "unsupported" || resolved.kind === "matched-empty") {
         elements.copyButton.disabled = true;
         elements.exportButton.disabled = true;
         if (scrapeResult?.mode === "text") {
@@ -191,7 +203,12 @@
           elements.exportButton.hidden = true;
           renderTextPreview("");
         }
-        setStatus("当前页面暂不支持抓取", true);
+        setStatus(
+          resolved.kind === "matched-empty"
+            ? "已匹配模板，但没有识别到内容"
+            : "当前页面暂不支持抓取",
+          true,
+        );
         setHint(resolved.message);
         setCount(0);
         if (scrapeResult?.mode !== "text") {
