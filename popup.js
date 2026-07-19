@@ -128,7 +128,7 @@
     const response = await chrome.tabs.sendMessage(activeTab.id, message);
 
     if (!response) {
-      throw new Error("插件没有收到页面响应。请确认当前标签页已打开受支持的平台页面。");
+      throw new Error("插件没有收到页面响应。请确认扩展已重新加载，并检查当前 URL 是否命中模板规则。");
     }
 
     debug?.log?.("popup received scrape response", {
@@ -206,7 +206,7 @@
         setStatus(
           resolved.kind === "matched-empty"
             ? "已匹配模板，但没有识别到内容"
-            : "当前页面暂不支持抓取",
+            : "抓取器执行失败",
           true,
         );
         setHint(resolved.message);
@@ -214,17 +214,6 @@
         if (scrapeResult?.mode !== "text") {
           renderEmpty(resolved.message);
         }
-        return;
-      }
-
-      if (resolved.kind === "no-template") {
-        resetToTableMode();
-        elements.copyButton.disabled = true;
-        elements.exportButton.disabled = true;
-        setStatus("没有匹配的导出模板", true);
-        setHint("当前页面已支持抓取，但没有命中的模板。请点击右上角“设置模板”进行配置。");
-        setCount(scrapeResult.total || 0);
-        renderEmpty(resolved.message);
         return;
       }
 
@@ -267,7 +256,7 @@
       setStatus("抓取失败", true);
       setHint(error.message || "抓取失败，请刷新当前页面后重试。");
       setCount(0);
-      renderEmpty("抓取失败，请确认当前页面是受支持的平台页面。");
+      renderEmpty("抓取失败，请检查当前 URL 是否命中模板规则，并确认模板已选择正确的抓取类型。");
     }
   }
 

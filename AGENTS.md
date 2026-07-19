@@ -41,7 +41,8 @@
    - 例如：`https://weread.qq.com/web/reader/<书籍标识>`
 8. 抖音搜索结果页
    - 例如：`https://www.douyin.com/root/search/<搜索关键词>?type=general`
-   - 只导出当前已加载且能明确识别为视频的普通结果
+   - 默认覆盖 `/root/search/*`、`/follow/search/*`、`/jingxuan/search/*`
+   - 导出当前已加载且能明确识别为视频或图文的普通结果
 
 明确不支持：
 
@@ -49,15 +50,16 @@
 2. B 站普通单 P 视频播放页
 3. B 站合集、直播、收藏夹
 4. 抖音推荐流与作品详情页
-5. 任何未在 `manifest.json` 与 detector 中显式声明的平台页面
+5. 任何未被模板 URL 规则命中，或超出所选抓取类型允许域名的平台页面
 
-如果要扩展页面支持，必须同时改以下几层：
+如果只是让现有抓取器适配同平台、相同 DOM 结构的新路径，应优先在模板中增加 URL
+规则，不需要修改 detector 或 Router。如果要新增一种 DOM 结构或平台，则必须同时改以下几层：
 
 1. `manifest.json` 的 `host_permissions` 与 `content_scripts.matches`
-2. `platforms/<platform>/detectors.js`
+2. `core/scrapers.js` 的抓取器注册信息与域名边界
 3. `platforms/<platform>/<page>.js`
 4. 默认模板 `core/templates.js`
-5. 至少补 1 个对应测试
+5. Router 注册表与至少 1 个对应测试
 
 ---
 
@@ -78,7 +80,7 @@
   - 纯工具函数
   - 例如 CSV、剪贴板、通用提取辅助
 - `platforms/`
-  - 各平台的 detector 与页面 scraper
+  - 各平台的页面 scraper；detector 仅供局部页面辅助判断，不决定模板能否执行
 - `tests/`
   - Node 原生测试，优先覆盖纯函数和页面识别规则
 
@@ -91,8 +93,8 @@
 1. `popup.js` 只负责 UI 与消息发送，不负责 DOM 抓取细节
 2. `content.js` 只负责接消息并转给 `core/router.js`
 3. `core/router.js` 只负责：
-   - 根据 URL 判定平台与页面类型
-   - 选择对应 scraper
+   - 根据 Popup 传入的 `scraperId` 选择唯一 scraper
+   - 校验当前 URL 是否属于该 scraper 允许的平台域名
 4. `platforms/*/*.js` 只负责当前页面 DOM 抓取与平台字段整理
 5. `core/schema.js` 负责统一标准记录结构
 6. `core/templates.js` + `core/projection.js` 负责模板匹配与列投影
@@ -112,13 +114,14 @@
 标准导出记录当前围绕这些字段：
 
 1. `title`
-2. `viewCountText`
-3. `viewCountValue`
-4. `authorUrl`
-5. `durationText`
-6. `contentUrl`
-7. `platform`
-8. `pageType`
+2. `contentType`
+3. `viewCountText`
+4. `viewCountValue`
+5. `authorUrl`
+6. `durationText`
+7. `contentUrl`
+8. `platform`
+9. `pageType`
 
 抖音用户主页第一版只导出以下两列，顺序固定：
 
@@ -128,15 +131,16 @@
    - 视频标准链接 `https://www.douyin.com/video/<作品ID>`
    - 图文标准链接 `https://www.douyin.com/note/<作品ID>`
 
-抖音搜索结果页默认导出以下七列，顺序固定：
+抖音搜索结果页默认导出以下八列，顺序固定：
 
 1. `title`
-2. `likeCountText`
-3. `likeCountValue`
-4. `authorName`
-5. `durationText`
-6. `publishDateText`
-7. `contentUrl`
+2. `contentType`
+3. `likeCountText`
+4. `likeCountValue`
+5. `authorName`
+6. `durationText`
+7. `publishDateText`
+8. `contentUrl`
 
 抖音搜索卡片心形图标旁的数字是点赞量，不是播放量。禁止把该数字写入
 `viewCountText` 或 `viewCountValue`。
@@ -160,10 +164,11 @@
 
 当前模板能力包括：
 
-1. 按 URL pattern 命中模板
-2. 控制导出列是否启用
-3. 控制列顺序
-4. 控制模板优先级
+1. 在抓取前按 URL pattern 命中模板
+2. 通过模板的 `scraperId` 决定执行哪个抓取器
+3. 控制导出列是否启用
+4. 控制列顺序
+5. 控制模板优先级；多个模板命中时使用列表中的第一个
 
 修改模板系统时要保持：
 
@@ -171,6 +176,9 @@
 2. 老模板缺列时能自动补齐
 3. 每个模板至少保留一列
 4. 默认模板仍可开箱即用
+5. 每个可保存模板必须选择抓取类型，URL 规则必须属于该类型允许的域名
+6. 用户为模板增加同平台 URL 规则后，不需要修改 detector
+7. 模板未命中与模板已命中但 DOM 无可导出内容必须显示不同提示
 
 不要把模板逻辑硬编码回 popup。
 
@@ -200,11 +208,12 @@
 
 抖音搜索结果页补充约定：
 
-1. 通过 `waterfall_item_<作品ID>` 与 `search-result-card` 识别普通搜索视频卡片
+1. 通过 `waterfall_item_<作品ID>` 与 `search-result-card` 识别普通搜索作品卡片
 2. 点赞量来自心形图标旁数字，不得写入播放量字段
-3. 作品链接由作品 ID 规范化为 `https://www.douyin.com/video/<作品ID>`
-4. 第一版不抓发布者主页链接，不自动滚动，不打开详情页，不读取后台接口
-5. 缺少有效作品 ID、标题或时长的卡片必须跳过
+3. 视频的 `contentType` 为“视频”，链接使用 `https://www.douyin.com/video/<作品ID>`
+4. 图文的 `contentType` 为“图文”，时长为空，链接使用 `https://www.douyin.com/note/<作品ID>`
+5. 发布日期、作者、点赞量和时长不是保留作品的必要字段；有效作品 ID、类型和标题是必要字段
+6. 第一版不抓发布者主页链接，不自动滚动，不打开详情页，不读取后台接口
 
 不要在插件里默认加入：
 
@@ -243,8 +252,8 @@ popup 和 settings 目前是轻量原生页面。
 
 新增或修改逻辑时，优先补以下类型测试：
 
-1. detector URL 识别测试
-2. router 路由分发测试
+1. 模板 URL 匹配与抓取前检查测试
+2. Router 按 `scraperId` 分发和域名边界测试
 3. schema / projection / template 纯函数测试
 4. 平台归一化函数测试
 5. manifest 基本约束测试
@@ -271,7 +280,7 @@ node --test extension/tests/router.test.js
 4. 不要把平台专属逻辑塞进 `core/`
 5. 不要让 popup 直接依赖平台 DOM
 6. 不要删除默认模板，除非用户明确要求
-7. 不要无测试地改动 detector、router、schema、template 核心逻辑
+7. 不要无测试地改动 scraper 注册表、router、schema、template 核心逻辑
 
 ---
 
