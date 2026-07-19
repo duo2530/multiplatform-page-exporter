@@ -10,7 +10,7 @@ const {
 } = require("../core/templates.js");
 
 test("templates exposes defaults for supported video platforms", () => {
-  assert.equal(DEFAULT_TEMPLATES.length, 6);
+  assert.equal(DEFAULT_TEMPLATES.length, 7);
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
   assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
@@ -39,6 +39,29 @@ test("templates exposes defaults for supported video platforms", () => {
     ["title", "contentUrl"],
   );
   assert.deepEqual(douyinTemplate.urlPatterns, ["*://www.douyin.com/user/*"]);
+
+  const douyinSearchTemplate = DEFAULT_TEMPLATES.find(
+    (template) => template.id === "douyin-search-results",
+  );
+  assert.ok(douyinSearchTemplate);
+  assert.deepEqual(
+    douyinSearchTemplate.columns
+      .filter((column) => column.enabled)
+      .map((column) => column.key),
+    [
+      "title",
+      "likeCountText",
+      "likeCountValue",
+      "authorName",
+      "durationText",
+      "publishDateText",
+      "contentUrl",
+    ],
+  );
+  assert.deepEqual(
+    douyinSearchTemplate.urlPatterns,
+    ["*://www.douyin.com/root/search/*"],
+  );
 });
 
 test("createUrlMatcher supports wildcard matching", () => {
@@ -73,9 +96,9 @@ test("loadTemplates initializes defaults when storage is empty", async () => {
 
   const templates = await loadTemplates(storage);
 
-  assert.equal(templates.length, 6);
+  assert.equal(templates.length, 7);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].templates.length, 6);
+  assert.equal(calls[0].templates.length, 7);
 });
 
 test("loadTemplates appends missing defaults without replacing saved templates", async () => {
@@ -108,6 +131,14 @@ test("loadTemplates appends missing defaults without replacing saved templates",
   assert.deepEqual(
     preserved.columns.slice(0, 2).map((column) => column.key),
     ["contentUrl", "title"],
+  );
+  assert.equal(
+    preserved.columns.find((column) => column.key === "likeCountText").enabled,
+    false,
+  );
+  assert.equal(
+    preserved.columns.find((column) => column.key === "authorName").enabled,
+    false,
   );
   assert.ok(douyinTemplate);
   assert.deepEqual(

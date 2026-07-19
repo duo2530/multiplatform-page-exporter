@@ -58,6 +58,20 @@
       ["*://www.douyin.com/user/*"],
       ["title", "contentUrl"],
     ),
+    buildTemplate(
+      "douyin-search-results",
+      "抖音搜索结果",
+      ["*://www.douyin.com/root/search/*"],
+      [
+        "title",
+        "likeCountText",
+        "likeCountValue",
+        "authorName",
+        "durationText",
+        "publishDateText",
+        "contentUrl",
+      ],
+    ),
   ];
 
   function escapeRegExp(text) {

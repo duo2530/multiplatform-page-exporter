@@ -31,7 +31,7 @@ test("manifest exposes bilibili search matches", () => {
   );
 });
 
-test("manifest exposes douyin user page scripts", () => {
+test("manifest exposes douyin user and search page scripts", () => {
   assert.ok(manifest.host_permissions.includes("https://www.douyin.com/*"));
   const contentScript = manifest.content_scripts.find((entry) =>
     entry.matches.includes("https://www.douyin.com/*"));
@@ -39,21 +39,27 @@ test("manifest exposes douyin user page scripts", () => {
   assert.ok(contentScript);
   assert.ok(contentScript.js.includes("platforms/douyin/detectors.js"));
   assert.ok(contentScript.js.includes("platforms/douyin/user-videos.js"));
+  assert.ok(contentScript.js.includes("platforms/douyin/search-results.js"));
   assert.ok(
     contentScript.js.indexOf("platforms/douyin/detectors.js")
       < contentScript.js.indexOf("platforms/douyin/user-videos.js"),
   );
   assert.ok(
     contentScript.js.indexOf("platforms/douyin/user-videos.js")
+      < contentScript.js.indexOf("platforms/douyin/search-results.js"),
+  );
+  assert.ok(
+    contentScript.js.indexOf("platforms/douyin/search-results.js")
       < contentScript.js.indexOf("core/router.js"),
   );
 });
 
-test("popup support hint includes douyin user pages", () => {
+test("popup support hint includes douyin user and search pages", () => {
   const popupSource = fs.readFileSync(
     path.join(__dirname, "..", "popup.js"),
     "utf8",
   );
 
   assert.match(popupSource, /抖音用户主页/);
+  assert.match(popupSource, /抖音搜索结果页/);
 });

@@ -13,7 +13,13 @@
         return null;
       }
 
-      return /^\/user\/[^/]+\/?$/i.test(url.pathname) ? "user-videos" : null;
+      if (/^\/user\/[^/]+\/?$/i.test(url.pathname)) {
+        return "user-videos";
+      }
+      if (/^\/root\/search\/[^/]+\/?$/i.test(url.pathname)) {
+        return "search-results";
+      }
+      return null;
     } catch (_error) {
       return null;
     }

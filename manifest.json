@@ -66,6 +66,7 @@
         "platforms/weread/reader.js",
         "platforms/douyin/detectors.js",
         "platforms/douyin/user-videos.js",
+        "platforms/douyin/search-results.js",
         "core/router.js",
         "content.js"
       ],

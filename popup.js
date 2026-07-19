@@ -147,7 +147,7 @@
     elements.copyButton.disabled = true;
     elements.exportButton.disabled = true;
     setStatus("正在抓取当前页面...", false);
-    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页、B 站 UP 主页投稿视频页、B 站多 P 播放页、抖音用户主页，以及微信读书阅读页。");
+    setHint("当前支持 YouTube 搜索结果页、YouTube 频道 /videos 页、B 站 UP 主页投稿视频页、B 站多 P 播放页、抖音用户主页、抖音搜索结果页，以及微信读书阅读页。");
     setCount(0);
     renderEmpty("正在抓取...");
 
