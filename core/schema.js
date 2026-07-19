@@ -43,6 +43,13 @@
       return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
     }
 
+    match = raw.match(/^(\d{1,2})月(\d{1,2})日$/);
+    if (match) {
+      const [, month, day] = match;
+      const year = new Date().getFullYear();
+      return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+    }
+
     if (raw === "昨天") {
       return formatDate(shiftDateByDays(new Date(), -1));
     }
@@ -54,6 +61,11 @@
     match = raw.match(/^(\d+)\s*天前$/);
     if (match) {
       return formatDate(shiftDateByDays(new Date(), -Number(match[1])));
+    }
+
+    match = raw.match(/^(\d+)\s*周前$/);
+    if (match) {
+      return formatDate(shiftDateByDays(new Date(), -Number(match[1]) * 7));
     }
 
     if (/^\d+\s*(小时|分钟)前$/.test(raw) || raw === "刚刚") {
@@ -71,6 +83,9 @@
     const authorUrl = record?.authorUrl || record?.channelUrl || "";
     const viewCountText = record?.viewCountText || record?.viewCount || "";
     const viewCountValue = Number.isFinite(record?.viewCountValue) ? record.viewCountValue : 0;
+    const likeCountText = record?.likeCountText || "";
+    const likeCountValue = Number.isFinite(record?.likeCountValue) ? record.likeCountValue : 0;
+    const authorName = record?.authorName || "";
     const durationText = record?.durationText || record?.duration || "";
     const publishDateText = normalizePublishDateText(record?.publishDateText || "");
 
@@ -83,6 +98,9 @@
       authorUrl,
       viewCountText,
       viewCountValue,
+      likeCountText,
+      likeCountValue,
+      authorName,
       durationText,
       publishDateText,
       url: contentUrl,

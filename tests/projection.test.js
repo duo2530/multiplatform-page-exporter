@@ -17,6 +17,9 @@ test("columns exports fixed unified field pool", () => {
       "title",
       "viewCountText",
       "viewCountValue",
+      "likeCountText",
+      "likeCountValue",
+      "authorName",
       "authorUrl",
       "durationText",
       "publishDateText",
@@ -30,11 +33,17 @@ test("columns exports fixed unified field pool", () => {
 test("columns exposes label map and default order", () => {
   const map = getColumnDefinitionMap();
   assert.equal(map.title.label, "标题");
+  assert.equal(map.likeCountText.label, "点赞量");
+  assert.equal(map.likeCountValue.label, "点赞量数值");
+  assert.equal(map.authorName.label, "发布者昵称");
   assert.equal(map.publishDateText.label, "发布日期");
   assert.deepEqual(getDefaultColumnOrder(), [
     "title",
     "viewCountText",
     "viewCountValue",
+    "likeCountText",
+    "likeCountValue",
+    "authorName",
     "authorUrl",
     "durationText",
     "publishDateText",
