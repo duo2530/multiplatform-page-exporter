@@ -63,3 +63,31 @@ test("popup support hint includes douyin user and search pages", () => {
   assert.match(popupSource, /抖音用户主页/);
   assert.match(popupSource, /抖音搜索结果页/);
 });
+
+test("scraper catalog loads before template and router consumers", () => {
+  const popupHtml = fs.readFileSync(
+    path.join(__dirname, "..", "popup.html"),
+    "utf8",
+  );
+  const settingsHtml = fs.readFileSync(
+    path.join(__dirname, "..", "settings.html"),
+    "utf8",
+  );
+  const contentScript = manifest.content_scripts[0].js;
+
+  assert.match(popupHtml, /src="core\/scrapers\.js"/);
+  assert.match(settingsHtml, /src="core\/scrapers\.js"/);
+  assert.ok(contentScript.includes("core/scrapers.js"));
+  assert.ok(
+    popupHtml.indexOf('src="core/scrapers.js"')
+      < popupHtml.indexOf('src="core/templates.js"'),
+  );
+  assert.ok(
+    settingsHtml.indexOf('src="core/scrapers.js"')
+      < settingsHtml.indexOf('src="core/templates.js"'),
+  );
+  assert.ok(
+    contentScript.indexOf("core/scrapers.js")
+      < contentScript.indexOf("core/router.js"),
+  );
+});

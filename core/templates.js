@@ -1,18 +1,22 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./columns.js"));
+    module.exports = factory(
+      require("./columns.js"),
+      require("./scrapers.js"),
+    );
     return;
   }
 
-  root.ExportTemplates = factory(root.ExportColumns);
-})(typeof globalThis !== "undefined" ? globalThis : this, function (columnsModule) {
+  root.ExportTemplates = factory(root.ExportColumns, root.ScraperCatalog);
+})(typeof globalThis !== "undefined" ? globalThis : this, function (columnsModule, scrapersModule) {
   const STORAGE_KEY = "templates";
   const columnKeys = columnsModule.getDefaultColumnOrder();
 
-  function buildTemplate(id, name, urlPatterns, enabledKeys) {
+  function buildTemplate(id, name, scraperId, urlPatterns, enabledKeys) {
     return {
       id,
       name,
+      scraperId,
       urlPatterns,
       columns: columnKeys.map((key) => ({
         key,
@@ -25,43 +29,54 @@
     buildTemplate(
       "youtube-search-basic",
       "YouTube 搜索结果",
+      "youtube-search-results",
       ["*://www.youtube.com/results*", "*://youtube.com/results*"],
       ["title", "viewCountText", "viewCountValue", "authorUrl", "contentUrl"],
     ),
     buildTemplate(
       "youtube-channel-videos",
       "YouTube 频道视频",
+      "youtube-channel-videos",
       ["*://www.youtube.com/*/videos*", "*://youtube.com/*/videos*"],
       ["title", "viewCountText", "viewCountValue", "authorUrl", "contentUrl"],
     ),
     buildTemplate(
       "bilibili-space-videos",
       "B 站投稿视频",
+      "bilibili-space-videos",
       ["*://space.bilibili.com/*/upload/video*"],
       ["title", "viewCountText", "viewCountValue", "durationText", "publishDateText", "contentUrl"],
     ),
     buildTemplate(
       "bilibili-video-multi-page",
       "B 站多 P 播放页",
+      "bilibili-video-multi-page",
       ["*://www.bilibili.com/video/*"],
       ["title", "durationText", "contentUrl"],
     ),
     buildTemplate(
       "bilibili-search-results",
       "B 站搜索结果",
+      "bilibili-search-results",
       ["*://search.bilibili.com/all*"],
       ["title", "viewCountText", "viewCountValue", "durationText", "publishDateText", "contentUrl"],
     ),
     buildTemplate(
       "douyin-user-videos",
       "抖音用户主页",
+      "douyin-user-videos",
       ["*://www.douyin.com/user/*"],
       ["title", "contentUrl"],
     ),
     buildTemplate(
       "douyin-search-results",
       "抖音搜索结果",
-      ["*://www.douyin.com/root/search/*"],
+      "douyin-search-results",
+      [
+        "*://www.douyin.com/root/search/*",
+        "*://www.douyin.com/follow/search/*",
+        "*://www.douyin.com/jingxuan/search/*",
+      ],
       [
         "title",
         "likeCountText",
@@ -71,6 +86,13 @@
         "publishDateText",
         "contentUrl",
       ],
+    ),
+    buildTemplate(
+      "weread-reader",
+      "微信读书阅读页",
+      "weread-reader",
+      ["*://weread.qq.com/web/reader/*"],
+      ["title"],
     ),
   ];
 
@@ -127,6 +149,8 @@
     return {
       id: template.id,
       name: template.name,
+      scraperId: template.scraperId
+        || scrapersModule.inferScraperIdFromTemplateId(template.id),
       urlPatterns: Array.isArray(template.urlPatterns)
         ? template.urlPatterns.filter(Boolean)
         : [],
@@ -164,6 +188,18 @@
     for (const template of templates || []) {
       if (!(template.columns || []).some((column) => column.enabled)) {
         throw new Error("每个模板至少启用一列。");
+      }
+
+      const definition = scrapersModule.getScraperDefinition(template.scraperId);
+      if (!definition) {
+        throw new Error(`模板“${template.name || "未命名模板"}”必须选择抓取类型。`);
+      }
+      for (const pattern of template.urlPatterns || []) {
+        if (!scrapersModule.isPatternAllowedForScraper(template.scraperId, pattern)) {
+          throw new Error(
+            `URL 规则“${pattern}”与抓取类型“${definition.label}”的平台不一致。`,
+          );
+        }
       }
     }
 

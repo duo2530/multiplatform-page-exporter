@@ -10,7 +10,7 @@ const {
 } = require("../core/templates.js");
 
 test("templates exposes defaults for supported video platforms", () => {
-  assert.equal(DEFAULT_TEMPLATES.length, 7);
+  assert.equal(DEFAULT_TEMPLATES.length, 8);
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
   assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
@@ -60,8 +60,63 @@ test("templates exposes defaults for supported video platforms", () => {
   );
   assert.deepEqual(
     douyinSearchTemplate.urlPatterns,
-    ["*://www.douyin.com/root/search/*"],
+    [
+      "*://www.douyin.com/root/search/*",
+      "*://www.douyin.com/follow/search/*",
+      "*://www.douyin.com/jingxuan/search/*",
+    ],
   );
+});
+
+test("douyin search template owns scraper and default route variants", () => {
+  const template = DEFAULT_TEMPLATES.find(
+    (item) => item.id === "douyin-search-results",
+  );
+  assert.equal(template.scraperId, "douyin-search-results");
+  assert.deepEqual(template.urlPatterns, [
+    "*://www.douyin.com/root/search/*",
+    "*://www.douyin.com/follow/search/*",
+    "*://www.douyin.com/jingxuan/search/*",
+  ]);
+});
+
+test("templates include a weread reader route for preflight matching", () => {
+  const template = DEFAULT_TEMPLATES.find(
+    (item) => item.id === "weread-reader",
+  );
+  assert.equal(template.scraperId, "weread-reader");
+  assert.deepEqual(template.urlPatterns, ["*://weread.qq.com/web/reader/*"]);
+});
+
+test("loadTemplates migrates known templates and preserves unknown custom templates", async () => {
+  const storage = {
+    async get() {
+      return {
+        templates: [
+          {
+            id: "douyin-search-results",
+            name: "我的抖音模板",
+            urlPatterns: ["*://www.douyin.com/custom/search/*"],
+            columns: [{ key: "title", enabled: true }],
+          },
+          {
+            id: "template-123",
+            name: "旧自定义模板",
+            urlPatterns: ["*://www.douyin.com/other/*"],
+            columns: [{ key: "title", enabled: true }],
+          },
+        ],
+      };
+    },
+    async set() {},
+  };
+
+  const templates = await loadTemplates(storage);
+  assert.equal(templates[0].scraperId, "douyin-search-results");
+  assert.deepEqual(templates[0].urlPatterns, [
+    "*://www.douyin.com/custom/search/*",
+  ]);
+  assert.equal(templates[1].scraperId, "");
 });
 
 test("createUrlMatcher supports wildcard matching", () => {
@@ -96,9 +151,9 @@ test("loadTemplates initializes defaults when storage is empty", async () => {
 
   const templates = await loadTemplates(storage);
 
-  assert.equal(templates.length, 7);
+  assert.equal(templates.length, 8);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].templates.length, 7);
+  assert.equal(calls[0].templates.length, 8);
 });
 
 test("loadTemplates appends missing defaults without replacing saved templates", async () => {
@@ -168,6 +223,36 @@ test("saveTemplates rejects templates with no enabled columns", async () => {
   );
 });
 
+test("saveTemplates rejects a template without scraper type", async () => {
+  await assert.rejects(
+    saveTemplates({ async set() {} }, [
+      {
+        id: "template-123",
+        name: "旧自定义模板",
+        scraperId: "",
+        urlPatterns: ["*://www.douyin.com/other/*"],
+        columns: [{ key: "title", enabled: true }],
+      },
+    ]),
+    /必须选择抓取类型/,
+  );
+});
+
+test("saveTemplates rejects cross-platform url rules", async () => {
+  await assert.rejects(
+    saveTemplates({ async set() {} }, [
+      {
+        id: "douyin-search-results",
+        name: "抖音搜索结果",
+        scraperId: "douyin-search-results",
+        urlPatterns: ["*://www.youtube.com/results*"],
+        columns: [{ key: "title", enabled: true }],
+      },
+    ]),
+    /平台不一致/,
+  );
+});
+
 test("saveTemplates preserves custom column order", async () => {
   let savedValue = null;
   const storage = {
@@ -177,10 +262,11 @@ test("saveTemplates preserves custom column order", async () => {
   };
 
   await saveTemplates(storage, [
-    {
-      id: "bilibili-video-multi-page",
-      name: "B 站多 P 播放页",
-      urlPatterns: ["*://www.bilibili.com/video/*"],
+      {
+        id: "bilibili-video-multi-page",
+        name: "B 站多 P 播放页",
+        scraperId: "bilibili-video-multi-page",
+        urlPatterns: ["*://www.bilibili.com/video/*"],
       columns: [
         { key: "title", enabled: true },
         { key: "contentUrl", enabled: true },

@@ -55,6 +55,7 @@
         "core/config.js",
         "core/debug.js",
         "core/schema.js",
+        "core/scrapers.js",
         "platforms/youtube/detectors.js",
         "platforms/youtube/search-results.js",
         "platforms/youtube/channel-videos.js",
