@@ -1,5 +1,6 @@
 (function () {
   const columnsModule = globalThis.ExportColumns;
+  const scraperCatalog = globalThis.ScraperCatalog;
   const templatesModule = globalThis.ExportTemplates;
   const settingsState = globalThis.SettingsState;
 
@@ -11,6 +12,7 @@
     feedbackText: document.getElementById("feedbackText"),
     patternList: document.getElementById("patternList"),
     saveTemplateButton: document.getElementById("saveTemplateButton"),
+    scraperTypeSelect: document.getElementById("scraperTypeSelect"),
     templateList: document.getElementById("templateList"),
     templateNameInput: document.getElementById("templateNameInput"),
   };
@@ -37,6 +39,7 @@
     return {
       id: createTemplateId(),
       name: "新模板",
+      scraperId: "",
       urlPatterns: [""],
       columns: columnsModule.getDefaultColumnOrder().map((key) => ({
         key,
@@ -122,6 +125,25 @@
       card.appendChild(actions);
       elements.templateList.appendChild(card);
     });
+  }
+
+  function renderScraperOptions() {
+    const currentValue = elements.scraperTypeSelect.value;
+    elements.scraperTypeSelect.innerHTML = "";
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "请选择抓取类型";
+    elements.scraperTypeSelect.appendChild(placeholder);
+
+    for (const definition of scraperCatalog.SCRAPER_DEFINITIONS) {
+      const option = document.createElement("option");
+      option.value = definition.id;
+      option.textContent = definition.label;
+      elements.scraperTypeSelect.appendChild(option);
+    }
+
+    elements.scraperTypeSelect.value = currentValue;
   }
 
   function renderPatternList(template) {
@@ -265,6 +287,7 @@
     const template = getSelectedTemplate();
     if (!template) {
       elements.templateNameInput.value = "";
+      elements.scraperTypeSelect.value = "";
       elements.patternList.innerHTML = "";
       elements.columnList.innerHTML = "";
       elements.columnPreview.innerHTML = "";
@@ -272,6 +295,7 @@
     }
 
     elements.templateNameInput.value = template.name || "";
+    elements.scraperTypeSelect.value = template.scraperId || "";
     renderPatternList(template);
     renderColumnList(template);
     renderColumnPreview(template);
@@ -315,6 +339,7 @@
     try {
       state.templates = await templatesModule.loadTemplates(chrome.storage.local);
       state.selectedTemplateId = state.templates[0]?.id || null;
+      renderScraperOptions();
       render();
       setFeedback("模板优先级按左侧从上到下匹配。", false);
     } catch (error) {
@@ -325,6 +350,14 @@
   elements.templateNameInput.addEventListener("input", (event) => {
     updateSelectedTemplate((current) => {
       current.name = event.target.value;
+      return current;
+    });
+    renderTemplateList();
+  });
+
+  elements.scraperTypeSelect.addEventListener("change", (event) => {
+    updateSelectedTemplate((current) => {
+      current.scraperId = event.target.value;
       return current;
     });
     renderTemplateList();
