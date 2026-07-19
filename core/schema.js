@@ -36,6 +36,12 @@
       return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
     }
 
+    match = raw.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/);
+    if (match) {
+      const [, year, month, day] = match;
+      return `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+    }
+
     match = raw.match(/^(\d{1,2})[-/.](\d{1,2})$/);
     if (match) {
       const [, month, day] = match;

@@ -18,7 +18,7 @@
   const VIDEO_ID_PATTERN = /^waterfall_item_(\d+)$/;
   const DURATION_PATTERN = /^\d{1,2}:\d{2}(?::\d{2})?$/;
   const COUNT_PATTERN = /^[\d,.]+(?:万|亿)?$/;
-  const DATE_PATTERN = /^(?:刚刚|昨天|前天|\d+\s*(?:分钟|小时|天|周)前|\d{1,2}月\d{1,2}日|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})$/;
+  const DATE_PATTERN = /^(?:刚刚|昨天|前天|\d+\s*(?:分钟|小时|天|周)前|\d{1,2}月\d{1,2}日|\d{4}年\d{1,2}月\d{1,2}日|\d{4}[-/.]\d{1,2}[-/.]\d{1,2})$/;
 
   function extractDouyinSearchVideoId(cardId) {
     const match = String(cardId || "").match(VIDEO_ID_PATTERN);

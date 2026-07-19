@@ -38,6 +38,7 @@ test("normalizePublishDateText supports Chinese week and month-day text", () => 
   try {
     assert.equal(normalizePublishDateText("1周前"), "2026-07-12");
     assert.equal(normalizePublishDateText("5月7日"), "2026-05-07");
+    assert.equal(normalizePublishDateText("2025年2月13日"), "2025-02-13");
     assert.equal(normalizePublishDateText("无法识别"), "");
   } finally {
     global.Date = RealDate;

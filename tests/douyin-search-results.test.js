@@ -47,6 +47,25 @@ test("parseDouyinSearchCardText separates stable card fields", () => {
   assert.equal(parseDouyinSearchCardText("为你生成回答\n没有视频时长"), null);
 });
 
+test("parseDouyinSearchCardText accepts a full Chinese publish date", () => {
+  assert.deepEqual(
+    parseDouyinSearchCardText([
+      "02:28",
+      "55",
+      "你属于那种程序员 #程序员",
+      "@码农小博士",
+      "· 2025年2月13日",
+    ].join("\n")),
+    {
+      durationText: "02:28",
+      likeCountText: "55",
+      title: "你属于那种程序员 #程序员",
+      authorName: "码农小博士",
+      publishDateText: "2025年2月13日",
+    },
+  );
+});
+
 test("normalizeDouyinSearchResultRecords keeps order and skips invalid duplicates", () => {
   const records = normalizeDouyinSearchResultRecords([
     {
