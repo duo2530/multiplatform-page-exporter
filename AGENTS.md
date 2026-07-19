@@ -39,13 +39,16 @@
    - 支持主页当前已加载的视频与图文作品
 7. 微信读书阅读页
    - 例如：`https://weread.qq.com/web/reader/<书籍标识>`
+8. 抖音搜索结果页
+   - 例如：`https://www.douyin.com/root/search/<搜索关键词>?type=general`
+   - 只导出当前已加载且能明确识别为视频的普通结果
 
 明确不支持：
 
 1. YouTube watch 播放页
 2. B 站普通单 P 视频播放页
 3. B 站合集、直播、收藏夹
-4. 抖音推荐流、搜索页与作品详情页
+4. 抖音推荐流与作品详情页
 5. 任何未在 `manifest.json` 与 detector 中显式声明的平台页面
 
 如果要扩展页面支持，必须同时改以下几层：
@@ -125,6 +128,19 @@
    - 视频标准链接 `https://www.douyin.com/video/<作品ID>`
    - 图文标准链接 `https://www.douyin.com/note/<作品ID>`
 
+抖音搜索结果页默认导出以下七列，顺序固定：
+
+1. `title`
+2. `likeCountText`
+3. `likeCountValue`
+4. `authorName`
+5. `durationText`
+6. `publishDateText`
+7. `contentUrl`
+
+抖音搜索卡片心形图标旁的数字是点赞量，不是播放量。禁止把该数字写入
+`viewCountText` 或 `viewCountValue`。
+
 修改原则：
 
 1. 不要随意改字段 key
@@ -181,6 +197,14 @@
 4. 视频与图文混合导出时保持页面原始顺序
 5. 不要依赖抖音随机生成的 CSS class 作为主要 selector
 6. 只抓当前 DOM 已加载作品，不自动滚动或请求后台接口
+
+抖音搜索结果页补充约定：
+
+1. 通过 `waterfall_item_<作品ID>` 与 `search-result-card` 识别普通搜索视频卡片
+2. 点赞量来自心形图标旁数字，不得写入播放量字段
+3. 作品链接由作品 ID 规范化为 `https://www.douyin.com/video/<作品ID>`
+4. 第一版不抓发布者主页链接，不自动滚动，不打开详情页，不读取后台接口
+5. 缺少有效作品 ID、标题或时长的卡片必须跳过
 
 不要在插件里默认加入：
 
