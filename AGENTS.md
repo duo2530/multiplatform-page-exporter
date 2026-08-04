@@ -1,8 +1,10 @@
-# extension/AGENTS.md
+# AGENTS.md
 
 ## 1. 作用范围
 
-本文件只约束 `extension/` 目录下的浏览器插件代码。
+本文件约束整个 `multiplatform-page-exporter` 仓库。
+
+这是一个独立的 Manifest V3 浏览器扩展，可直接加载仓库根目录运行，不需要构建步骤。
 
 该插件当前定位不是“全站爬虫”或“后台批量采集器”，而是：
 
@@ -43,6 +45,9 @@
    - 例如：`https://www.douyin.com/root/search/<搜索关键词>?type=general`
    - 默认覆盖 `/root/search/*`、`/follow/search/*`、`/jingxuan/search/*`
    - 导出当前已加载且能明确识别为视频或图文的普通结果
+9. Boss 直聘职位搜索结果页
+   - 例如：`https://www.zhipin.com/web/geek/jobs?...`
+   - 导出当前已加载的职位卡片，默认过滤猎头职位
 
 明确不支持：
 
@@ -257,7 +262,7 @@ popup 和 settings 目前是轻量原生页面。
 
 ## 9. 测试要求
 
-该目录当前使用 Node 原生测试。
+本仓库当前使用 Node 原生测试。
 
 新增或修改逻辑时，优先补以下类型测试：
 
@@ -270,13 +275,13 @@ popup 和 settings 目前是轻量原生页面。
 建议验证命令：
 
 ```powershell
-node --test extension/tests/*.test.js
+node --test tests/*.test.js
 ```
 
 如果只验证单个文件：
 
 ```powershell
-node --test extension/tests/router.test.js
+node --test tests/router.test.js
 ```
 
 ---
@@ -293,9 +298,9 @@ node --test extension/tests/router.test.js
 
 ---
 
-## 11. 你在这个目录中的角色
+## 11. 你在这个仓库中的角色
 
-你在 `extension/` 下的任务是：
+你在本仓库中的任务是：
 
 1. 维护一个轻量、直接可加载的浏览器插件
 2. 保持当前页导出链路稳定
