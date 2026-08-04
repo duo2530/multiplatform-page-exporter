@@ -9,6 +9,22 @@ const {
   normalizeDouyinUserVideoRecords,
 } = require("../platforms/douyin/user-videos.js");
 
+const EMPTY_BOSS_JOB_FIELDS = {
+  jobTitle: "",
+  rawSalaryText: "",
+  salaryText: "",
+  experienceText: "",
+  educationText: "",
+  companyName: "",
+  locationText: "",
+  jobUrl: "",
+  companyUrl: "",
+};
+
+function withEmptyBossJobFields(records) {
+  return records.map((record) => ({ ...record, ...EMPTY_BOSS_JOB_FIELDS }));
+}
+
 test("getDouyinAuthorName reads the first visible user info line", () => {
   const doc = {
     querySelector(selector) {
@@ -83,7 +99,7 @@ test("normalizeDouyinUserVideoRecords keeps order and filters duplicates and inv
     },
   ], "微速云科技");
 
-  assert.deepEqual(records, [
+  assert.deepEqual(records, withEmptyBossJobFields([
     {
       index: 1,
       platform: "douyin",
@@ -164,7 +180,7 @@ test("normalizeDouyinUserVideoRecords keeps order and filters duplicates and inv
       viewCount: "",
       duration: "",
     },
-  ]);
+  ]));
 });
 
 test("collectDouyinUserVideoCandidates reads video and note links in page order", () => {

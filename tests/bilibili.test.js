@@ -15,6 +15,22 @@ const {
   normalizeBilibiliSearchResultRecords,
 } = require("../platforms/bilibili/search-results.js");
 
+const EMPTY_BOSS_JOB_FIELDS = {
+  jobTitle: "",
+  rawSalaryText: "",
+  salaryText: "",
+  experienceText: "",
+  educationText: "",
+  companyName: "",
+  locationText: "",
+  jobUrl: "",
+  companyUrl: "",
+};
+
+function withEmptyBossJobFields(records) {
+  return records.map((record) => ({ ...record, ...EMPTY_BOSS_JOB_FIELDS }));
+}
+
 function formatDate(date) {
   return [
     date.getFullYear(),
@@ -49,7 +65,7 @@ test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes dupli
   ]);
   const currentYear = new Date().getFullYear();
 
-  assert.deepEqual(records, [
+  assert.deepEqual(records, withEmptyBossJobFields([
     {
       index: 1,
       platform: "bilibili",
@@ -90,7 +106,7 @@ test("normalizeBilibiliSpaceVideoRecords keeps bilibili fields and removes dupli
       viewCount: "81",
       duration: "07:36",
     },
-  ]);
+  ]));
 });
 
 test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations for multi-page video", () => {
@@ -105,7 +121,7 @@ test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations 
     ],
   });
 
-  assert.deepEqual(records, [
+  assert.deepEqual(records, withEmptyBossJobFields([
     {
       index: 1,
       platform: "bilibili",
@@ -166,7 +182,7 @@ test("normalizeBilibiliMultiPageVideoRecords builds episode links and durations 
       viewCount: "",
       duration: "04:23",
     },
-  ]);
+  ]));
 });
 
 test("normalizeBilibiliSearchResultRecords keeps only standard BV video cards", () => {
@@ -203,7 +219,7 @@ test("normalizeBilibiliSearchResultRecords keeps only standard BV video cards", 
     },
   ]);
 
-  assert.deepEqual(records, [
+  assert.deepEqual(records, withEmptyBossJobFields([
     {
       index: 1,
       platform: "bilibili",
@@ -244,7 +260,7 @@ test("normalizeBilibiliSearchResultRecords keeps only standard BV video cards", 
       viewCount: "749",
       duration: "28:21",
     },
-  ]);
+  ]));
   assert.equal(records[1].publishDateText, formatDate(yesterday));
 });
 

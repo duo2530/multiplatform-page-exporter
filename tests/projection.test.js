@@ -27,6 +27,14 @@ test("columns exports fixed unified field pool", () => {
       "contentUrl",
       "platform",
       "pageType",
+      "jobTitle",
+      "salaryText",
+      "experienceText",
+      "educationText",
+      "companyName",
+      "locationText",
+      "jobUrl",
+      "companyUrl",
     ],
   );
 });
@@ -39,6 +47,14 @@ test("columns exposes label map and default order", () => {
   assert.equal(map.likeCountValue.label, "点赞量数值");
   assert.equal(map.authorName.label, "发布者昵称");
   assert.equal(map.publishDateText.label, "发布日期");
+  assert.equal(map.jobTitle.label, "职位");
+  assert.equal(map.salaryText.label, "薪资");
+  assert.equal(map.experienceText.label, "经验");
+  assert.equal(map.educationText.label, "学历");
+  assert.equal(map.companyName.label, "公司");
+  assert.equal(map.locationText.label, "地点");
+  assert.equal(map.jobUrl.label, "职位链接");
+  assert.equal(map.companyUrl.label, "公司链接");
   assert.deepEqual(getDefaultColumnOrder(), [
     "title",
     "contentType",
@@ -53,6 +69,14 @@ test("columns exposes label map and default order", () => {
     "contentUrl",
     "platform",
     "pageType",
+    "jobTitle",
+    "salaryText",
+    "experienceText",
+    "educationText",
+    "companyName",
+    "locationText",
+    "jobUrl",
+    "companyUrl",
   ]);
 });
 
