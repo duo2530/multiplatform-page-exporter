@@ -196,6 +196,9 @@
         ...(extraContext || {}),
         scraperId: message.scraperId,
         templateName: message.templateName,
+        options: message.options && typeof message.options === "object"
+          ? message.options
+          : {},
       });
       debug?.log?.("content sending scrape response", {
         ok: response?.ok,

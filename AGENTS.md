@@ -215,6 +215,15 @@
 5. 发布日期、作者、点赞量和时长不是保留作品的必要字段；有效作品 ID、类型和标题是必要字段
 6. 第一版不抓发布者主页链接，不自动滚动，不打开详情页，不读取后台接口
 
+Boss 直聘职位搜索结果页补充约定：
+
+1. 第一版只支持 `https://www.zhipin.com/web/geek/jobs*`，只抓当前 DOM 已加载职位
+2. Boss 默认导出八个字段：`jobTitle`（职位）、`salaryText`（薪资）、`experienceText`（经验）、`educationText`（学历）、`companyName`（公司）、`locationText`（地点）、`jobUrl`（职位链接）、`companyUrl`（公司链接）
+3. 实际职位只从 `.job-card-box` 内的 `a.job-name[href]` 提取；不得全局统计 `/job_detail/` 链接
+4. 猎头标志为 `.job-card-box` 内的 `img.job-tag-icon[alt="猎头"]`；默认过滤猎头卡片，通过模板选项显式开启后才包含
+5. 薪资私有字符仅按 `U+E031` 至 `U+E03A` 映射为数字 `0` 至 `9`，并保留未解码的内部字段 `rawSalaryText`
+6. 不自动滚动、翻页、点击职位、打开详情、刷新、跳转或读取后台接口
+
 不要在插件里默认加入：
 
 1. 登录绕过

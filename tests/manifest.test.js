@@ -54,6 +54,19 @@ test("manifest exposes douyin user and search page scripts", () => {
   );
 });
 
+test("manifest exposes Boss job search page script", () => {
+  assert.equal(manifest.version, "1.1.0");
+  assert.ok(manifest.host_permissions.includes("https://www.zhipin.com/*"));
+  const entry = manifest.content_scripts.find((item) =>
+    item.matches.includes("https://www.zhipin.com/*"));
+  assert.ok(entry);
+  assert.ok(entry.js.includes("platforms/boss/job-search-results.js"));
+  assert.ok(
+    entry.js.indexOf("platforms/boss/job-search-results.js")
+      < entry.js.indexOf("core/router.js"),
+  );
+});
+
 test("popup support hint explains template driven matching", () => {
   const popupSource = fs.readFileSync(
     path.join(__dirname, "..", "popup.js"),

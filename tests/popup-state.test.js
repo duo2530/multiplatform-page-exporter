@@ -40,6 +40,24 @@ test("resolvePopupState returns ready state when template projection exists", ()
   assert.equal(state.rows[0].title, "Alpha");
 });
 
+test("resolvePopupState reports filtered Boss headhunter count", () => {
+  const state = resolvePopupState({
+    scrapeResult: {
+      ok: true,
+      records: [{ jobTitle: "Java" }],
+      total: 67,
+      filteredHeadhunterCount: 3,
+    },
+    template: { id: "boss-job-search-results" },
+    projected: {
+      columns: [{ key: "jobTitle", label: "职位" }],
+      rows: [{ jobTitle: "Java" }],
+    },
+  });
+  assert.equal(state.kind, "ready");
+  assert.equal(state.message, "已抓取 67 条，已排除 3 条猎头职位");
+});
+
 test("resolvePopupState returns ready-text for text payload", () => {
   const state = resolvePopupState({
     scrapeResult: {

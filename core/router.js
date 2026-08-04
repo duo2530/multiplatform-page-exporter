@@ -107,6 +107,11 @@
         pageType: "search-results",
         scraper: rootObject.DouyinSearchResultsPage,
       },
+      "boss-job-search-results": {
+        platform: "boss",
+        pageType: "job-search-results",
+        scraper: rootObject.BossJobSearchResultsPage,
+      },
     });
   }
 

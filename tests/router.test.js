@@ -266,6 +266,30 @@ test("default router selects douyin search results scraper", () => {
   assert.equal(result.pageType, "search-results");
 });
 
+test("default router selects Boss scraper and keeps options", () => {
+  let receivedContext = null;
+  const router = createDefaultRouter({
+    BossJobSearchResultsPage: {
+      scrape(_doc, context) {
+        receivedContext = context;
+        return { ok: true, records: [], total: 0 };
+      },
+    },
+  });
+  const result = router.scrapePage(
+    {},
+    "https://www.zhipin.com/web/geek/jobs?query=java",
+    {
+      scraperId: "boss-job-search-results",
+      options: { includeHeadhunters: true },
+    },
+  );
+  assert.equal(result.ok, true);
+  assert.equal(receivedContext.platform, "boss");
+  assert.equal(receivedContext.pageType, "job-search-results");
+  assert.deepEqual(receivedContext.options, { includeHeadhunters: true });
+});
+
 test("router returns an error when scraper id is missing", () => {
   const router = createRouter({});
   const result = router.scrapePage({}, "https://example.com/");

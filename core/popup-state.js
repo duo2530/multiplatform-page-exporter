@@ -37,9 +37,16 @@
       };
     }
 
+    const filteredHeadhunterCount = Number.isInteger(scrapeResult?.filteredHeadhunterCount)
+      ? scrapeResult.filteredHeadhunterCount
+      : 0;
+    const readyMessage = filteredHeadhunterCount > 0
+      ? `已抓取 ${scrapeResult.total} 条，已排除 ${filteredHeadhunterCount} 条猎头职位`
+      : `已抓取 ${scrapeResult.total} 条`;
+
     return {
       kind: "ready",
-      message: `已抓取 ${scrapeResult.total} 条`,
+      message: readyMessage,
       columns: projected?.columns || [],
       rows: projected?.rows || [],
     };
