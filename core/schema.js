@@ -97,6 +97,15 @@
     const authorName = record?.authorName || "";
     const durationText = record?.durationText || record?.duration || "";
     const publishDateText = normalizePublishDateText(record?.publishDateText || "");
+    const jobTitle = record?.jobTitle || "";
+    const rawSalaryText = record?.rawSalaryText || "";
+    const salaryText = record?.salaryText || "";
+    const experienceText = record?.experienceText || "";
+    const educationText = record?.educationText || "";
+    const companyName = record?.companyName || "";
+    const locationText = record?.locationText || "";
+    const jobUrl = record?.jobUrl || "";
+    const companyUrl = record?.companyUrl || "";
 
     return {
       index: record?.index || 0,
@@ -117,6 +126,15 @@
       channelUrl: authorUrl,
       viewCount: viewCountText,
       duration: durationText,
+      jobTitle,
+      rawSalaryText,
+      salaryText,
+      experienceText,
+      educationText,
+      companyName,
+      locationText,
+      jobUrl,
+      companyUrl,
     };
   }
 

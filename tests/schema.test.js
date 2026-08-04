@@ -30,6 +30,33 @@ test("normalizeRecord keeps supported content types", () => {
   assert.equal(normalizeRecord({}).contentType, "");
 });
 
+test("normalizeRecord preserves Boss job fields", () => {
+  const record = normalizeRecord({
+    index: 2,
+    platform: "boss",
+    pageType: "job-search-results",
+    jobTitle: "高级全栈工程师",
+    rawSalaryText: "-K",
+    salaryText: "40-60K",
+    experienceText: "3-5年",
+    educationText: "本科",
+    companyName: "示例公司",
+    locationText: "上海·浦东新区·曹路",
+    jobUrl: "https://www.zhipin.com/job_detail/example.html",
+    companyUrl: "https://www.zhipin.com/gongsi/example.html",
+  });
+
+  assert.equal(record.jobTitle, "高级全栈工程师");
+  assert.equal(record.rawSalaryText, "-K");
+  assert.equal(record.salaryText, "40-60K");
+  assert.equal(record.experienceText, "3-5年");
+  assert.equal(record.educationText, "本科");
+  assert.equal(record.companyName, "示例公司");
+  assert.equal(record.locationText, "上海·浦东新区·曹路");
+  assert.equal(record.jobUrl, "https://www.zhipin.com/job_detail/example.html");
+  assert.equal(record.companyUrl, "https://www.zhipin.com/gongsi/example.html");
+});
+
 test("normalizePublishDateText supports Chinese week and month-day text", () => {
   const RealDate = Date;
   global.Date = class extends RealDate {

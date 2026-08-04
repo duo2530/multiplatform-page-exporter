@@ -20,6 +20,14 @@
     { key: "contentUrl", label: "内容链接" },
     { key: "platform", label: "平台" },
     { key: "pageType", label: "页面类型" },
+    { key: "jobTitle", label: "职位" },
+    { key: "salaryText", label: "薪资" },
+    { key: "experienceText", label: "经验" },
+    { key: "educationText", label: "学历" },
+    { key: "companyName", label: "公司" },
+    { key: "locationText", label: "地点" },
+    { key: "jobUrl", label: "职位链接" },
+    { key: "companyUrl", label: "公司链接" },
   ];
 
   function getColumnDefinitionMap() {
