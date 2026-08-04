@@ -17,4 +17,9 @@ test("settings page exposes scraper type selector", () => {
   assert.match(html, /抓取类型/);
   assert.match(source, /SCRAPER_DEFINITIONS/);
   assert.match(source, /scraperId/);
+  assert.match(html, /id="scraperOptionsSection"/);
+  assert.match(html, /id="includeHeadhuntersCheckbox"/);
+  assert.match(html, /包含猎头职位/);
+  assert.match(source, /boss-job-search-results/);
+  assert.match(source, /includeHeadhunters/);
 });

@@ -160,6 +160,16 @@ select {
   color: var(--text-muted);
 }
 
+.option-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.option-checkbox input {
+  width: auto;
+}
+
 .column-preview {
   margin-top: 12px;
   display: flex;

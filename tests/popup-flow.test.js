@@ -21,7 +21,25 @@ test("prepareScrapeRequest matches template before building message", () => {
     type: "SCRAPE_CURRENT_PAGE",
     scraperId: "douyin-search-results",
     templateName: "抖音搜索结果",
+    options: {},
   });
+});
+
+test("prepareScrapeRequest forwards Boss template options", () => {
+  const template = {
+    id: "boss-job-search-results",
+    name: "Boss 直聘职位搜索",
+    scraperId: "boss-job-search-results",
+    urlPatterns: ["https://www.zhipin.com/web/geek/jobs*"],
+    options: { includeHeadhunters: true },
+  };
+  const result = prepareScrapeRequest(
+    [template],
+    "https://www.zhipin.com/web/geek/jobs?query=java",
+  );
+
+  assert.deepEqual(result.message.options, { includeHeadhunters: true });
+  assert.notEqual(result.message.options, template.options);
 });
 
 test("prepareScrapeRequest stops when no template matches", () => {

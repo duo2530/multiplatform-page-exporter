@@ -10,7 +10,7 @@ const {
 } = require("../core/templates.js");
 
 test("templates exposes defaults for supported video platforms", () => {
-  assert.equal(DEFAULT_TEMPLATES.length, 8);
+  assert.equal(DEFAULT_TEMPLATES.length, 9);
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
   assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
@@ -69,6 +69,20 @@ test("templates exposes defaults for supported video platforms", () => {
   );
 });
 
+test("default Boss template owns columns and excludes headhunters", () => {
+  const template = DEFAULT_TEMPLATES.find((item) => item.id === "boss-job-search-results");
+  assert.equal(template.scraperId, "boss-job-search-results");
+  assert.deepEqual(template.urlPatterns, ["https://www.zhipin.com/web/geek/jobs*"]);
+  assert.deepEqual(
+    template.columns.filter((column) => column.enabled).map((column) => column.key),
+    [
+      "jobTitle", "salaryText", "experienceText", "educationText",
+      "companyName", "locationText", "jobUrl", "companyUrl",
+    ],
+  );
+  assert.deepEqual(template.options, { includeHeadhunters: false });
+});
+
 test("douyin search template owns scraper and default route variants", () => {
   const template = DEFAULT_TEMPLATES.find(
     (item) => item.id === "douyin-search-results",
@@ -114,10 +128,12 @@ test("loadTemplates migrates known templates and preserves unknown custom templa
 
   const templates = await loadTemplates(storage);
   assert.equal(templates[0].scraperId, "douyin-search-results");
+  assert.deepEqual(templates[0].options, {});
   assert.deepEqual(templates[0].urlPatterns, [
     "*://www.douyin.com/custom/search/*",
   ]);
   assert.equal(templates[1].scraperId, "");
+  assert.deepEqual(templates[1].options, {});
 });
 
 test("createUrlMatcher supports wildcard matching", () => {
@@ -152,9 +168,9 @@ test("loadTemplates initializes defaults when storage is empty", async () => {
 
   const templates = await loadTemplates(storage);
 
-  assert.equal(templates.length, 8);
+  assert.equal(templates.length, 9);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].templates.length, 8);
+  assert.equal(calls[0].templates.length, 9);
 });
 
 test("loadTemplates appends missing defaults without replacing saved templates", async () => {
@@ -280,4 +296,27 @@ test("saveTemplates preserves custom column order", async () => {
     savedValue.templates[0].columns.slice(0, 3).map((column) => column.key),
     ["title", "contentUrl", "durationText"],
   );
+});
+
+test("saveTemplates preserves Boss headhunter option", async () => {
+  let savedValue = null;
+  const storage = {
+    async set(value) {
+      savedValue = value;
+    },
+  };
+
+  const templates = await saveTemplates(storage, [
+    {
+      id: "boss-job-search-results",
+      name: "Boss 直聘职位搜索",
+      scraperId: "boss-job-search-results",
+      urlPatterns: ["https://www.zhipin.com/web/geek/jobs*"],
+      columns: [{ key: "jobTitle", enabled: true }],
+      options: { includeHeadhunters: true },
+    },
+  ]);
+
+  assert.deepEqual(templates[0].options, { includeHeadhunters: true });
+  assert.deepEqual(savedValue.templates[0].options, { includeHeadhunters: true });
 });

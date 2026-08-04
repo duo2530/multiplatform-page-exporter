@@ -12,12 +12,13 @@
   const STORAGE_KEY = "templates";
   const columnKeys = columnsModule.getDefaultColumnOrder();
 
-  function buildTemplate(id, name, scraperId, urlPatterns, enabledKeys) {
+  function buildTemplate(id, name, scraperId, urlPatterns, enabledKeys, options = {}) {
     return {
       id,
       name,
       scraperId,
       urlPatterns,
+      options: JSON.parse(JSON.stringify(options)),
       columns: columnKeys.map((key) => ({
         key,
         enabled: enabledKeys.includes(key),
@@ -95,6 +96,17 @@
       ["*://weread.qq.com/web/reader/*"],
       ["title"],
     ),
+    buildTemplate(
+      "boss-job-search-results",
+      "Boss 直聘职位搜索",
+      "boss-job-search-results",
+      ["https://www.zhipin.com/web/geek/jobs*"],
+      [
+        "jobTitle", "salaryText", "experienceText", "educationText",
+        "companyName", "locationText", "jobUrl", "companyUrl",
+      ],
+      { includeHeadhunters: false },
+    ),
   ];
 
   function escapeRegExp(text) {
@@ -155,6 +167,9 @@
       urlPatterns: Array.isArray(template.urlPatterns)
         ? template.urlPatterns.filter(Boolean)
         : [],
+      options: template?.options && typeof template.options === "object"
+        ? JSON.parse(JSON.stringify(template.options))
+        : {},
       columns,
     };
   }

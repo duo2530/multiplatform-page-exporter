@@ -55,6 +55,12 @@
       platform: "weread",
       allowedHosts: ["weread.qq.com"],
     },
+    {
+      id: "boss-job-search-results",
+      label: "Boss 直聘职位搜索",
+      platform: "boss",
+      allowedHosts: ["www.zhipin.com"],
+    },
   ];
 
   const TEMPLATE_SCRAPER_IDS = {
@@ -66,6 +72,7 @@
     "douyin-user-videos": "douyin-user-videos",
     "douyin-search-results": "douyin-search-results",
     "weread-reader": "weread-reader",
+    "boss-job-search-results": "boss-job-search-results",
   };
 
   function getScraperDefinition(scraperId) {

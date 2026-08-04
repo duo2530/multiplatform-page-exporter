@@ -17,6 +17,23 @@ test("scraper catalog exposes douyin search metadata", () => {
   });
 });
 
+test("scraper catalog exposes Boss job search metadata", () => {
+  const definition = getScraperDefinition("boss-job-search-results");
+  assert.deepEqual(definition, {
+    id: "boss-job-search-results",
+    label: "Boss 直聘职位搜索",
+    platform: "boss",
+    allowedHosts: ["www.zhipin.com"],
+  });
+  assert.equal(
+    isUrlAllowedForScraper(
+      "boss-job-search-results",
+      "https://www.zhipin.com/web/geek/jobs?query=java",
+    ),
+    true,
+  );
+});
+
 test("scraper catalog enforces platform hosts", () => {
   assert.equal(
     isUrlAllowedForScraper(

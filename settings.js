@@ -10,9 +10,11 @@
     columnPreview: document.getElementById("columnPreview"),
     createTemplateButton: document.getElementById("createTemplateButton"),
     feedbackText: document.getElementById("feedbackText"),
+    includeHeadhuntersCheckbox: document.getElementById("includeHeadhuntersCheckbox"),
     patternList: document.getElementById("patternList"),
     saveTemplateButton: document.getElementById("saveTemplateButton"),
     scraperTypeSelect: document.getElementById("scraperTypeSelect"),
+    scraperOptionsSection: document.getElementById("scraperOptionsSection"),
     templateList: document.getElementById("templateList"),
     templateNameInput: document.getElementById("templateNameInput"),
   };
@@ -40,6 +42,7 @@
       id: createTemplateId(),
       name: "新模板",
       scraperId: "",
+      options: {},
       urlPatterns: [""],
       columns: columnsModule.getDefaultColumnOrder().map((key) => ({
         key,
@@ -283,8 +286,17 @@
     });
   }
 
+  function renderScraperOptionsForTemplate(template) {
+    const isBoss = template?.scraperId === "boss-job-search-results";
+    elements.scraperOptionsSection.hidden = !isBoss;
+    elements.includeHeadhuntersCheckbox.checked = Boolean(
+      template?.options?.includeHeadhunters,
+    );
+  }
+
   function renderEditor() {
     const template = getSelectedTemplate();
+    renderScraperOptionsForTemplate(template);
     if (!template) {
       elements.templateNameInput.value = "";
       elements.scraperTypeSelect.value = "";
@@ -360,7 +372,17 @@
       current.scraperId = event.target.value;
       return current;
     });
-    renderTemplateList();
+    render();
+  });
+
+  elements.includeHeadhuntersCheckbox.addEventListener("change", (event) => {
+    updateSelectedTemplate((current) => {
+      current.options = current.options && typeof current.options === "object"
+        ? current.options
+        : {};
+      current.options.includeHeadhunters = event.target.checked;
+      return current;
+    });
   });
 
   elements.addPatternButton.addEventListener("click", () => {

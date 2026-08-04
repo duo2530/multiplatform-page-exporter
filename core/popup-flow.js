@@ -30,6 +30,9 @@
         type: "SCRAPE_CURRENT_PAGE",
         scraperId: template.scraperId,
         templateName: template.name || "未命名模板",
+        options: template.options && typeof template.options === "object"
+          ? JSON.parse(JSON.stringify(template.options))
+          : {},
       },
     };
   }
