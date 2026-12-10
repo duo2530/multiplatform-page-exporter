@@ -55,7 +55,7 @@ test("manifest exposes douyin user and search page scripts", () => {
 });
 
 test("manifest exposes Boss job search page script", () => {
-  assert.equal(manifest.version, "1.5.0");
+  assert.equal(manifest.version, "1.6.0");
   assert.ok(manifest.host_permissions.includes("https://www.zhipin.com/*"));
   const entry = manifest.content_scripts.find((item) =>
     item.matches.includes("https://www.zhipin.com/*"));
@@ -65,6 +65,16 @@ test("manifest exposes Boss job search page script", () => {
     entry.js.indexOf("platforms/boss/job-search-results.js")
       < entry.js.indexOf("core/router.js"),
   );
+});
+
+test("manifest injects the Zhihu article scraper on personal and organization profiles", () => {
+  for (const match of ["https://www.zhihu.com/people/*", "https://www.zhihu.com/org/*"]) {
+    assert.ok(manifest.host_permissions.includes(match));
+    const entry = manifest.content_scripts.find((item) => item.matches.includes(match));
+    assert.ok(entry);
+    const scraperIndex = entry.js.indexOf("platforms/zhihu/user-articles.js");
+    assert.ok(scraperIndex >= 0 && scraperIndex < entry.js.indexOf("core/router.js"));
+  }
 });
 
 test("popup support hint explains template driven matching", () => {

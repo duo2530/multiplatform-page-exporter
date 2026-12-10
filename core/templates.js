@@ -107,6 +107,16 @@
       ],
       { includeHeadhunters: false },
     ),
+    buildTemplate(
+      "zhihu-user-articles",
+      "知乎用户文章",
+      "zhihu-user-articles",
+      [
+        "https://www.zhihu.com/people/*/posts*",
+        "https://www.zhihu.com/org/*/posts*",
+      ],
+      ["title", "contentUrl"],
+    ),
   ];
 
   function escapeRegExp(text) {

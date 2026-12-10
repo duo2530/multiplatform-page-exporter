@@ -67,6 +67,11 @@
   function createDefaultRouter(globals) {
     const rootObject = globals || globalThis;
     return createRouter({
+      "zhihu-user-articles": {
+        platform: "zhihu",
+        pageType: "user-articles",
+        scraper: rootObject.ZhihuUserArticlesPage,
+      },
       "youtube-search-results": {
         platform: "youtube",
         pageType: "search-results",

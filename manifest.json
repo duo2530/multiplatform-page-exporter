@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "多平台当前页导出",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "在 YouTube、B 站、抖音、微信读书或 Boss 直聘的受支持页面抓取当前已加载内容，并按模板导出。",
   "permissions": [
     "tabs",
@@ -15,7 +15,9 @@
     "https://search.bilibili.com/*",
     "https://weread.qq.com/*",
     "https://www.douyin.com/*",
-    "https://www.zhipin.com/*"
+    "https://www.zhipin.com/*",
+    "https://www.zhihu.com/people/*",
+    "https://www.zhihu.com/org/*"
   ],
   "action": {
     "default_title": "多平台当前页导出",
@@ -50,7 +52,9 @@
         "https://search.bilibili.com/*",
         "https://weread.qq.com/*",
         "https://www.douyin.com/*",
-        "https://www.zhipin.com/*"
+        "https://www.zhipin.com/*",
+        "https://www.zhihu.com/people/*",
+        "https://www.zhihu.com/org/*"
       ],
       "js": [
         "lib/extractor.js",
@@ -71,6 +75,7 @@
         "platforms/douyin/user-videos.js",
         "platforms/douyin/search-results.js",
         "platforms/boss/job-search-results.js",
+        "platforms/zhihu/user-articles.js",
         "core/router.js",
         "content.js"
       ],

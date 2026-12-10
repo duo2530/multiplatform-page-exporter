@@ -49,6 +49,9 @@
 9. Boss 直聘职位搜索结果页
    - 例如：`https://www.zhipin.com/web/geek/jobs?...`
    - 导出当前已加载的职位卡片，默认过滤猎头职位
+10. 知乎用户文章页
+   - 支持个人 `/people/<用户标识>/posts` 和机构 `/org/<机构标识>/posts`
+   - 从 `#Profile-posts` 导出当前已加载文章的标题和链接，按文章链接去重
 
 明确不支持：
 

@@ -9,8 +9,8 @@ const {
   saveTemplates,
 } = require("../core/templates.js");
 
-test("templates exposes defaults for supported video platforms", () => {
-  assert.equal(DEFAULT_TEMPLATES.length, 9);
+test("templates exposes defaults for supported platforms", () => {
+  assert.equal(DEFAULT_TEMPLATES.length, 10);
   assert.equal(DEFAULT_TEMPLATES[0].name, "YouTube 搜索结果");
   assert.match(DEFAULT_TEMPLATES[2].urlPatterns[0], /space\.bilibili\.com/);
   assert.match(DEFAULT_TEMPLATES[3].urlPatterns[0], /www\.bilibili\.com\/video/);
@@ -168,9 +168,9 @@ test("loadTemplates initializes defaults when storage is empty", async () => {
 
   const templates = await loadTemplates(storage);
 
-  assert.equal(templates.length, 9);
+  assert.equal(templates.length, 10);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].templates.length, 9);
+  assert.equal(calls[0].templates.length, 10);
 });
 
 test("loadTemplates appends missing defaults without replacing saved templates", async () => {

@@ -8,6 +8,12 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const SCRAPER_DEFINITIONS = [
     {
+      id: "zhihu-user-articles",
+      label: "知乎用户文章",
+      platform: "zhihu",
+      allowedHosts: ["www.zhihu.com"],
+    },
+    {
       id: "youtube-search-results",
       label: "YouTube 搜索结果",
       platform: "youtube",
@@ -64,6 +70,7 @@
   ];
 
   const TEMPLATE_SCRAPER_IDS = {
+    "zhihu-user-articles": "zhihu-user-articles",
     "youtube-search-basic": "youtube-search-results",
     "youtube-channel-videos": "youtube-channel-videos",
     "bilibili-space-videos": "bilibili-space-videos",
