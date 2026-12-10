@@ -4,6 +4,8 @@
 
 扩展使用原生 HTML、CSS 和 JavaScript 编写，无需构建即可在 Edge 或 Chrome 中加载。
 
+各版本的变更见 [更新日志](CHANGELOG.md)。
+
 ## 主要能力
 
 - 识别当前标签页是否匹配受支持的页面和模板
