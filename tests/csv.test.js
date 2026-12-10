@@ -66,3 +66,15 @@ test("buildHtmlTable writes clipboard-friendly html table", () => {
   assert.match(html, /<td>https:\/\/www\.youtube\.com\/watch\?v=aaa111<\/td>/);
   assert.match(html, /<td>Alpha &amp; Beta<\/td>/);
 });
+
+test("title column clipboard formats omit the header and keep all data rows", () => {
+  const rows = [{ title: "标题" }, { title: "第二条 & 第三条" }];
+  const columns = [{ key: "title", label: "标题" }];
+  const options = { includeHeader: false };
+
+  assert.equal(buildTsvContent(rows, columns, options), "标题\n第二条 & 第三条");
+  assert.equal(
+    buildHtmlTable(rows, columns, options),
+    "<table><tbody><tr><td>标题</td></tr><tr><td>第二条 &amp; 第三条</td></tr></tbody></table>",
+  );
+});

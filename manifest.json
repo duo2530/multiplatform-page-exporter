@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "多平台当前页导出",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "在 YouTube、B 站、抖音、微信读书或 Boss 直聘的受支持页面抓取当前已加载内容，并按模板导出。",
   "permissions": [
     "tabs",
