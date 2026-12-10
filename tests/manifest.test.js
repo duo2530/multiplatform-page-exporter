@@ -55,7 +55,7 @@ test("manifest exposes douyin user and search page scripts", () => {
 });
 
 test("manifest exposes Boss job search page script", () => {
-  assert.equal(manifest.version, "1.4.0");
+  assert.equal(manifest.version, "1.4.1");
   assert.ok(manifest.host_permissions.includes("https://www.zhipin.com/*"));
   const entry = manifest.content_scripts.find((item) =>
     item.matches.includes("https://www.zhipin.com/*"));

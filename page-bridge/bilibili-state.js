@@ -17,6 +17,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   function buildBilibiliInitialStatePayload(state) {
     const pages = Array.isArray(state?.videoData?.pages) ? state.videoData.pages : [];
+    const season = state?.videoData?.ugc_season;
+    const sections = Array.isArray(season?.sections) ? season.sections : [];
 
     return {
       bvid: typeof state?.bvid === "string" ? state.bvid : "",
@@ -27,6 +29,18 @@
           part: typeof page?.part === "string" ? page.part : "",
           duration: Number(page?.duration) || 0,
         })),
+        ...(sections.length > 0 && {
+          ugc_season: {
+            title: typeof season.title === "string" ? season.title : "",
+            sections: sections.map((section) => ({
+              episodes: (Array.isArray(section?.episodes) ? section.episodes : []).map((episode) => ({
+                bvid: typeof episode?.bvid === "string" ? episode.bvid : "",
+                title: typeof episode?.title === "string" ? episode.title : "",
+                arc: { duration: Number(episode?.arc?.duration) || undefined },
+              })),
+            })),
+          },
+        }),
       },
     };
   }

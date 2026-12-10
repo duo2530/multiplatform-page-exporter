@@ -105,19 +105,22 @@
       title: state?.videoData?.title || "",
     });
 
-    if (!Array.isArray(pages) || pages.length <= 1) {
+    const isMultiPage = Array.isArray(pages) && pages.length > 1;
+    const season = state?.videoData?.ugc_season;
+    const sections = Array.isArray(season?.sections) ? season.sections : [];
+    if (!isMultiPage && sections.length === 0) {
       debug?.log?.("bilibili multi-page scrape rejected page", {
         currentUrl,
         reason: "pages missing or not multi-page",
       });
-      return schema.createErrorResponse("当前 B 站播放页不是多 P / 选集页面，暂不支持导出。");
+      return schema.createErrorResponse("当前 B 站播放页未检测到多 P 或合集数据，暂不支持导出。");
     }
 
-    const records = normalizeBilibiliMultiPageVideoRecords({
+    const records = isMultiPage ? normalizeBilibiliMultiPageVideoRecords({
       bvid,
       currentUrl,
       pages,
-    });
+    }) : normalizeSeasonRecords(sections, context.pageType);
     debug?.log?.("bilibili multi-page normalized records", {
       currentUrl,
       recordCount: records.length,
@@ -128,16 +131,45 @@
       debug?.log?.("bilibili multi-page scrape found zero records after normalization", {
         currentUrl,
       });
-      return schema.createErrorResponse("当前 B 站多 P 播放页没有抓到可导出的选集数据。");
+      return schema.createErrorResponse("当前 B 站播放页没有抓到可导出的分 P 或合集条目。");
     }
 
     return schema.createSuccessResponse({
       platform: context.platform,
       pageType: context.pageType,
-      label: state?.videoData?.title || "",
+      label: (isMultiPage ? state?.videoData?.title : season?.title) || "",
       currentUrl,
       records,
     });
+  }
+
+  function normalizeSeasonRecords(sections, pageType) {
+    const seen = new Set();
+    const records = [];
+
+    for (const section of sections) {
+      if (!Array.isArray(section?.episodes)) {
+        continue;
+      }
+      for (const episode of section.episodes) {
+        const bvid = episode?.bvid;
+        const title = typeof episode?.title === "string" ? episode.title.trim() : "";
+        if (typeof bvid !== "string" || !/^BV[0-9A-Za-z]+$/.test(bvid) || !title || seen.has(bvid)) {
+          continue;
+        }
+
+        seen.add(bvid);
+        records.push(schema.normalizeRecord({
+          index: records.length + 1,
+          platform: "bilibili",
+          pageType,
+          title,
+          contentUrl: `https://www.bilibili.com/video/${bvid}/`,
+          durationText: formatDuration(episode.arc?.duration),
+        }));
+      }
+    }
+    return records;
   }
 
   return {

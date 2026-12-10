@@ -27,7 +27,7 @@
     },
     {
       id: "bilibili-video-multi-page",
-      label: "B 站多 P 播放页",
+      label: "B 站多 P / 合集播放页",
       platform: "bilibili",
       allowedHosts: ["www.bilibili.com"],
     },

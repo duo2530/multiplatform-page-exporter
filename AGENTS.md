@@ -34,8 +34,9 @@
    - 例如：`https://space.bilibili.com/<mid>/upload/video`
 4. B 站搜索结果页
    - 例如：`https://search.bilibili.com/all?keyword=...`
-5. B 站多 P 播放页
+5. B 站多 P 或合集播放页
    - 例如：`https://www.bilibili.com/video/<BV号>`
+   - 优先导出当前视频的分 P，其次导出当前页已加载的合集视频
 6. 抖音用户主页
    - 例如：`https://www.douyin.com/user/<用户标识>`
    - 支持主页当前已加载的视频与图文作品
@@ -53,7 +54,7 @@
 
 1. YouTube watch 播放页
 2. B 站普通单 P 视频播放页
-3. B 站合集、直播、收藏夹
+3. B 站直播、收藏夹
 4. 抖音推荐流与作品详情页
 5. 任何未被模板 URL 规则命中，或超出所选抓取类型允许域名的平台页面
 
