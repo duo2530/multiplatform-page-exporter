@@ -24,7 +24,6 @@
   const elements = {
     countText: document.getElementById("countText"),
     copyButton: document.getElementById("copyButton"),
-    copyTitleButton: document.getElementById("copyTitleButton"),
     exportButton: document.getElementById("exportButton"),
     hintText: document.getElementById("hintText"),
     settingsButton: document.getElementById("settingsButton"),
@@ -80,7 +79,28 @@
     elements.tableHeadRow.innerHTML = "";
     for (const column of columns) {
       const headCell = document.createElement("th");
-      headCell.textContent = column.label;
+      headCell.scope = "col";
+      const heading = document.createElement("div");
+      heading.className = "column-heading";
+      const label = document.createElement("span");
+      label.textContent = column.label;
+      heading.appendChild(label);
+
+      if (rows.length) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "column-copy-button";
+        button.textContent = "复制";
+        button.setAttribute("aria-label", `复制${column.label}列`);
+        button.addEventListener("click", () => copyTableColumns(
+          [column],
+          `“${column.label}”列`,
+          { includeHeader: false },
+        ));
+        heading.appendChild(button);
+      }
+
+      headCell.appendChild(heading);
       elements.tableHeadRow.appendChild(headCell);
     }
 
@@ -98,7 +118,6 @@
 
   function resetToTableMode() {
     elements.copyButton.textContent = "复制表格";
-    elements.copyTitleButton.hidden = true;
     elements.exportButton.hidden = false;
     elements.textPreviewSection.hidden = true;
     elements.tableShell.hidden = false;
@@ -236,7 +255,6 @@
       }
 
       elements.copyButton.disabled = resolved.rows.length === 0;
-      elements.copyTitleButton.hidden = !resolved.rows.length || !getTitleColumn();
       elements.exportButton.disabled = resolved.rows.length === 0;
       setStatus(resolved.message, false);
       setHint(template ? `${template.name} · ${scrapeResult.currentUrl || ""}` : "");
@@ -255,7 +273,6 @@
       state.textContent = "";
       state.previewText = "";
       elements.copyButton.disabled = true;
-      elements.copyTitleButton.hidden = true;
       elements.exportButton.disabled = true;
       setStatus("抓取失败", true);
       setHint(error.message || "抓取失败，请刷新当前页面后重试。");
@@ -305,18 +322,6 @@
     await copyTableColumns(state.columns, "表格");
   }
 
-  function getTitleColumn() {
-    return state.columns.find((column) => column.key === "title")
-      || state.columns.find((column) => column.key === "jobTitle");
-  }
-
-  async function copyTitleColumn() {
-    const titleColumn = getTitleColumn();
-    if (titleColumn && state.rows.length) {
-      await copyTableColumns([titleColumn], "标题列", { includeHeader: false });
-    }
-  }
-
   async function copyTableColumns(columns, label, options) {
     const tsv = csvUtils.buildTsvContent(state.rows, columns, options);
     const html = csvUtils.buildHtmlTable(state.rows, columns, options);
@@ -348,7 +353,6 @@
   }
 
   elements.copyButton.addEventListener("click", copyCurrentRecords);
-  elements.copyTitleButton.addEventListener("click", copyTitleColumn);
   elements.exportButton.addEventListener("click", exportCurrentRecords);
   elements.settingsButton.addEventListener("click", openSettingsPage);
   loadCurrentPageVideos();
